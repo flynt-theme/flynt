@@ -34,281 +34,313 @@ const P = {
 };
 
 const ACCENT_ORDER = ["ember", "clay", "amber", "moss", "fern", "teal", "delft", "iris", "plum", "rose"];
+const PORTS = [
+    { name: "VS Code",  cat: "Editor",   sub: "Marketplace · v2.0",   url: "https://github.com/flynt-theme/flynt-vscode" },
+    { name: "Zed",      cat: "Editor",   sub: "Extensions · v2.0",    url: "https://github.com/flynt-theme/flynt-zed" },
+    { name: "Helix",    cat: "Editor",   sub: "Built-in · TOML",      url: "https://github.com/flynt-theme/flynt-helix" },
+    { name: "Ghostty",  cat: "Terminal", sub: "macOS & Linux",        url: "https://github.com/flynt-theme/flynt-ghostty" },
+    { name: "iTerm2",   cat: "Terminal", sub: "macOS · .itermcolors", url: "https://github.com/flynt-theme/flynt-iterm2" },
+    { name: "Warp",     cat: "Terminal", sub: "YAML · Dark/Light",    url: "https://github.com/flynt-theme/flynt-warp" },
+    { name: "Obsidian", cat: "Notes",    sub: "Community · v2.0",     url: "https://github.com/flynt-theme/flynt-obsidian" },
+];
 
 const accents = {};
-
 const urlTheme = new URLSearchParams(window.location.search).get("theme");
 let theme = urlTheme === "dark" || urlTheme === "light" ? urlTheme : "dark";
+let copyFmt = "hex";
+let langId = "ts";
+let portCat = "all";
+let portQuery = "";
 document.documentElement.dataset.theme = theme;
 
 const base = () => P.base[theme];
 const primary = (name) => accents[name][P.primaryShade[theme]];
 const tokenHex = (token) => base()[token] ?? primary(token);
 
-// ── Toast ─────────────────────────────────────────────
+function srgbToLin(x) { return x <= 0.04045 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }
+function lum(hex) {
+    const h = hex.slice(1);
+    return 0.2126 * srgbToLin(parseInt(h.slice(0, 2), 16) / 255)
+        + 0.7152 * srgbToLin(parseInt(h.slice(2, 4), 16) / 255)
+        + 0.0722 * srgbToLin(parseInt(h.slice(4, 6), 16) / 255);
+}
+function contrastRatio(a, b) {
+    const l1 = lum(a), l2 = lum(b);
+    return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+}
 
-function copy(hex, event) {
-    navigator.clipboard?.writeText(hex);
-    const toast = document.getElementById("toast");
-    toast.textContent = "copied " + hex;
-    toast.classList.remove("show");
-    if (event) {
-        toast.style.left = event.pageX + "px";
-        toast.style.top = (event.pageY - 8) + "px";
-        toast.style.transform = "translate(-50%, -100%)";
+function formatVal(name, hex) {
+    if (copyFmt === "hex") return hex;
+    if (copyFmt === "rgb") {
+        const r = parseInt(hex.slice(1, 3), 16);
+        const g = parseInt(hex.slice(3, 5), 16);
+        const b = parseInt(hex.slice(5, 7), 16);
+        return `rgb(${r}, ${g}, ${b})`;
     }
-    void toast.offsetWidth;
+    return `var(--${name})`;
+}
+
+function copy(val) {
+    navigator.clipboard?.writeText(val);
+    const toast = document.getElementById("toast");
+    toast.textContent = "Copied " + val;
     toast.classList.add("show");
     clearTimeout(toast._t);
     toast._t = setTimeout(() => toast.classList.remove("show"), 1400);
 }
 
-// ── Preview ───────────────────────────────────────────
+// ── 20-Language Editor Preview ───────────────────────────────────────────────
 
-const PREVIEW_LINES = [
-    [
-        { t: "plum", w: 44 },
-        { t: "plum", w: 8 },
-        { t: "tx-3", w: 36 },
-        { t: "tx-3", w: 8 },
-        { t: "tx-3", w: 30 },
-        { t: "plum", w: 8 },
-        { t: "tx-2", w: 26 },
-        { t: "delft", w: 66 },
-    ],
-    null,
-    [{ t: "clay", w: 72 }],
-    [
-        { t: "moss", w: 34 },
-        { t: "tx", w: 66 },
-        { t: "tx-2", w: 40 },
-        { t: "moss", w: 56 },
-        { t: "tx", w: 8 },
-    ],
-    null,
-    [
-        { t: "amber", w: 54 },
-        { t: "tx", w: 8 },
-        { t: "tx-3", w: 52 },
-        { t: "tx", w: 8 },
-        { t: "fern", w: 40 },
-        { t: "tx", w: 8 },
-        { t: "fern", w: 58 },
-        { cursor: true },
-    ],
-    [
-        { t: "tx-3", w: 36 },
-        { t: "tx-3", w: 24 },
-        { t: "rose", w: 8 },
-        { t: "delft", w: 38 },
-        { t: "iris", w: 8 },
-        { t: "tx-3", w: 16 },
-        { t: "iris", w: 8 },
-        { t: "delft", w: 14 },
-    ],
-    [
-        { t: "tx-3", w: 36 },
-        { t: "tx-3", w: 22 },
-        { t: "rose", w: 8 },
-        { t: "tx-2", w: 34 },
-        { t: "amber", w: 38 },
-        { t: "tx", w: 8 },
-        { t: "tx-3", w: 22 },
-        { t: "tx", w: 8 },
-    ],
-    [
-        { t: "tx-2", w: 14 },
-        { t: "tx", w: 8 },
-        { t: "tx-3", w: 22 },
-        { t: "tx-4", w: 36 },
-        { t: "rose", w: 24 },
-        { t: "teal", w: 24 },
-        { t: "tx", w: 8 },
-        { t: "tx", w: 8 },
-    ],
-    [
-        { t: "plum", w: 34 },
-        { t: "tx-2", w: 22 },
-        { t: "moss", w: 36 },
-        { t: "tx", w: 8 },
-        { t: "delft", w: 58 },
-        { t: "tx", w: 8 },
-    ],
-    [{ t: "tx", w: 8 }],
-    [{ t: "tx-5", w: 130 }],
-    [
-        { t: "plum", w: 40 },
-        { t: "tx-3", w: 22 },
-        { t: "tx", w: 8 },
-        { t: "amber", w: 30 },
-        { t: "tx", w: 8 },
-        { t: "tx", w: 8 },
-        { t: "tx-2", w: 16 },
-        { t: "fern", w: 34 },
-    ],
-    [{ t: "tx", w: 8 }],
+const c = (tok, text, ital) => `<span style="color:var(--${tok})${ital ? ";font-style:italic" : ""}">${text}</span>`;
+const kw = (t) => c("tx-4", t);
+const op = (t) => c("rose", t);
+const str = (t) => c("delft", t);
+const esc = (t) => c("iris", t);
+const num = (t) => c("teal", t);
+const fn = (t) => c("amber", t);
+const v = (t) => c("tx-2", t);
+const prop = (t) => c("tx-3", t);
+const ty = (t) => c("fern", t);
+const cls = (t) => c("moss", t);
+const dec = (t) => c("clay", t);
+const ns = (t) => c("plum", t);
+const cmt = (t) => c("tx-5", t, true);
+const p = (t) => c("tx", t);
+
+const LANGS = [
+    { id: "ts", label: "TypeScript", file: "cache.ts", active: 4, lines: [
+        cmt("// Bounded palette lookup"),
+        `${kw("import")} ${p("{")} ${cls("Palette")}${p(",")} ${ns("oklch")} ${p("}")} ${kw("from")} ${str('"./palette"')}${p(";")}`,
+        dec("@sealed"),
+        `${kw("export class")} ${cls("ThemeCache")}${p("&lt;")}${ty("string")}${p("&gt; {")}`,
+        `  ${fn("resolve")}${p("(")}${v("key")}${p(":")} ${ty("string")}${p("):")} ${cls("Palette")} ${op("|")} ${v("null")} ${p("{")}`,
+        `    ${kw("const")} ${v("re")} ${op("=")} ${esc("/^[a-z0-9-]+$/i")}${p(";")}`,
+        `    ${kw("if")} ${p("(")}${op("!")}${v("re")}${p(".")}${fn("test")}${p("(")}${v("key")}${p("))")} ${kw("return")} ${v("null")}${p(";")}`,
+        `    ${kw("return")} ${ns("oklch")}${p(".")}${fn("lookup")}${p("(")}${v("key")}${p(",")} ${num("400")}${p(");")}`,
+        `  ${p("}")}`,
+        p("}"),
+    ]},
+    { id: "js", label: "JavaScript", file: "theme.js", active: 3, lines: [
+        cmt("// Resolve active shade for mode"),
+        `${kw("export function")} ${fn("getPrimary")}${p("(")}${v("shades")}${p(",")} ${v("mode")}${p(") {")}`,
+        `  ${kw("const")} ${v("stop")} ${op("=")} ${v("mode")} ${op("===")} ${str('"dark"')} ${op("?")} ${str('"400"')} ${op(":")} ${str('"600"')}${p(";")}`,
+        `  ${kw("return")} ${v("shades")}${p("[")}${v("stop")}${p("]")} ${op("??")} ${str('"#D59C3A"')}${p(";")}`,
+        p("}"),
+        `${kw("const")} ${v("ratio")} ${op("=")} ${fn("contrast")}${p("(")}${v("amber")}${p(",")} ${v("bg")}${p(");")} ${cmt("// 7.93:1")}`,
+    ]},
+    { id: "py", label: "Python", file: "palette.py", active: 4, lines: [
+        cmt("# Compute OKLCH swatch for a shade stop"),
+        `${kw("from")} ${ns("dataclasses")} ${kw("import")} ${cls("dataclass")}`,
+        dec("@dataclass(frozen=True)"),
+        `${kw("class")} ${cls("Swatch")}${p(":")}`,
+        `    ${prop("hex")}${p(":")} ${ty("str")} ${op("=")} ${str('"#D59C3A"')}`,
+        `    ${prop("contrast")}${p(":")} ${ty("float")} ${op("=")} ${num("7.93")}`,
+        `${kw("def")} ${fn("is_accessible")}${p("(")}${v("s")}${p(":")} ${cls("Swatch")}${p(")")} ${op("-&gt;")} ${ty("bool")}${p(":")}`,
+        `    ${kw("return")} ${v("s")}${p(".")}${prop("contrast")} ${op("&gt;=")} ${num("4.5")}`,
+    ]},
+    { id: "rs", label: "Rust", file: "palette.rs", active: 3, lines: [
+        cmt("// Mode-aware OKLCH stop resolver"),
+        dec("#[derive(Debug, Clone)]"),
+        `${kw("pub struct")} ${cls("Swatch")} ${p("{")} ${kw("pub")} ${prop("hex")}${p(":")} ${ty("&amp;'static str")}${p(",")} ${kw("pub")} ${prop("l")}${p(":")} ${ty("f32")} ${p("}")}`,
+        `${kw("pub fn")} ${fn("primary_stop")}${p("(")}${v("dark")}${p(":")} ${ty("bool")}${p(")")} ${op("-&gt;")} ${ty("u16")} ${p("{")}`,
+        `    ${kw("match")} ${v("dark")} ${p("{")}`,
+        `        ${v("true")} ${op("=&gt;")} ${num("400")}${p(",")}`,
+        `        ${v("false")} ${op("=&gt;")} ${num("600")}${p(",")}`,
+        `    ${p("}")}`,
+        p("}"),
+    ]},
+    { id: "go", label: "Go", file: "main.go", active: 4, lines: [
+        cmt("// Load palette variant from JSON"),
+        `${kw("package")} ${ns("palette")}`,
+        `${kw("type")} ${cls("Token")} ${kw("struct")} ${p("{")} ${prop("Name")} ${ty("string")}${p(";")} ${prop("Hex")} ${ty("string")} ${p("}")}`,
+        `${kw("func")} ${fn("PrimaryStop")}${p("(")}${v("variant")} ${ty("string")}${p(")")} ${ty("string")} ${p("{")}`,
+        `    ${kw("if")} ${v("variant")} ${op("==")} ${str('"light"')} ${p("{")}`,
+        `        ${kw("return")} ${str('"600"')}`,
+        `    ${p("}")}`,
+        `    ${kw("return")} ${str('"400"')}`,
+        p("}"),
+    ]},
+    { id: "java", label: "Java", file: "Palette.java", active: 3, lines: [
+        cmt("// Immutable Flynt swatch"),
+        `${kw("public record")} ${cls("Swatch")}${p("(")}${ty("String")} ${v("name")}${p(",")} ${ty("String")} ${v("hex")}${p(") {")}`,
+        `    ${dec("@Override")}`,
+        `    ${kw("public")} ${ty("String")} ${fn("toString")}${p("() {")}`,
+        `        ${kw("return")} ${v("name")} ${op("+")} ${str('": "')} ${op("+")} ${v("hex")}${p(";")}`,
+        `    ${p("}")}`,
+        p("}"),
+    ]},
+    { id: "c", label: "C", file: "color.c", active: 3, lines: [
+        cmt("/* Relative sRGB luminance */"),
+        `${dec("#include")} ${str("&lt;math.h&gt;")}`,
+        `${kw("double")} ${fn("luminance")}${p("(")}${ty("double")} ${v("r")}${p(",")} ${ty("double")} ${v("g")}${p(",")} ${ty("double")} ${v("b")}${p(") {")}`,
+        `    ${kw("return")} ${num("0.2126")} ${op("*")} ${v("r")} ${op("+")} ${num("0.7152")} ${op("*")} ${v("g")} ${op("+")} ${num("0.0722")} ${op("*")} ${v("b")}${p(";")}`,
+        p("}"),
+    ]},
+    { id: "cpp", label: "C++", file: "theme.cpp", active: 3, lines: [
+        cmt("// Contrast ratio helper"),
+        `${kw("namespace")} ${ns("flynt")} ${p("{")}`,
+        `${kw("constexpr double")} ${fn("contrast")}${p("(")}${ty("double")} ${v("hi")}${p(",")} ${ty("double")} ${v("lo")}${p(") {")}`,
+        `    ${kw("return")} ${p("(")}${v("hi")} ${op("+")} ${num("0.05")}${p(")")} ${op("/")} ${p("(")}${v("lo")} ${op("+")} ${num("0.05")}${p(");")}`,
+        p("}"),
+        p("}"),
+    ]},
+    { id: "cs", label: "C#", file: "Theme.cs", active: 3, lines: [
+        cmt("// Variant stop lookup"),
+        `${kw("public sealed class")} ${cls("ThemeService")} ${p("{")}`,
+        `    ${kw("public")} ${ty("string")} ${fn("GetStop")}${p("(")}${ty("bool")} ${v("isDark")}${p(")")} ${op("=&gt;")}`,
+        `        ${v("isDark")} ${op("?")} ${str('"400"')} ${op(":")} ${str('"600"')}${p(";")}`,
+        p("}"),
+    ]},
+    { id: "swift", label: "Swift", file: "Flynt.swift", active: 3, lines: [
+        cmt("// SwiftUI warm surface token"),
+        `${kw("struct")} ${cls("FlyntTheme")} ${p("{")}`,
+        `    ${kw("let")} ${prop("amber")}${p(":")} ${ty("String")} ${op("=")} ${str('"#D59C3A"')}`,
+        `    ${kw("func")} ${fn("stop")}${p("(")}${v("dark")}${p(":")} ${ty("Bool")}${p(")")} ${op("-&gt;")} ${ty("Int")} ${p("{")} ${v("dark")} ${op("?")} ${num("400")} ${op(":")} ${num("600")} ${p("}")}`,
+        p("}"),
+    ]},
+    { id: "kt", label: "Kotlin", file: "Flynt.kt", active: 2, lines: [
+        cmt("// Flynt accent pair"),
+        `${kw("data class")} ${cls("Accent")}${p("(")}${kw("val")} ${prop("dark")}${p(":")} ${ty("String")}${p(",")} ${kw("val")} ${prop("light")}${p(":")} ${ty("String")}${p(")")}`,
+        `${kw("fun")} ${fn("pick")}${p("(")}${v("a")}${p(":")} ${cls("Accent")}${p(",")} ${v("dark")}${p(":")} ${ty("Boolean")}${p(")")} ${op("=")} ${kw("if")} ${p("(")}${v("dark")}${p(")")} ${v("a")}${p(".")}${prop("dark")} ${kw("else")} ${v("a")}${p(".")}${prop("light")}`,
+    ]},
+    { id: "rb", label: "Ruby", file: "flynt.rb", active: 2, lines: [
+        cmt("# Select Flynt shade stop"),
+        `${kw("class")} ${cls("Flynt")}`,
+        `  ${kw("def")} ${fn("primary_stop")}${p("(")}${v("mode")}${p(")")}`,
+        `    ${v("mode")} ${op("==")} ${str(":dark")} ${op("?")} ${num("400")} ${op(":")} ${num("600")}`,
+        `  ${kw("end")}`,
+        kw("end"),
+    ]},
+    { id: "php", label: "PHP", file: "Theme.php", active: 2, lines: [
+        cmt("// Resolve Flynt primary hex"),
+        `${kw("function")} ${fn("flynt_accent")}${p("(")}${ty("string")} ${v("$mode")}${p("):")} ${ty("string")} ${p("{")}`,
+        `    ${kw("return")} ${v("$mode")} ${op("===")} ${str("'dark'")} ${op("?")} ${str("'#D59C3A'")} ${op(":")} ${str("'#8B5F05'")}${p(";")}`,
+        p("}"),
+    ]},
+    { id: "html", label: "HTML", file: "index.html", active: 2, lines: [
+        cmt("&lt;!-- Flynt theme root --&gt;"),
+        `${p("&lt;")}${cls("section")} ${prop("id")}${op("=")}${str('"hero"')} ${prop("data-theme")}${op("=")}${str('"dark"')}${p("&gt;")}`,
+        `  ${p("&lt;")}${cls("h1")}${p("&gt;")}${v("Warm tones. Zero visual noise.")}${p("&lt;/")}${cls("h1")}${p("&gt;")}`,
+        `  ${p("&lt;")}${cls("a")} ${prop("href")}${op("=")}${str('"#palette"')}${p("&gt;")}${v("Explore Palette")}${p("&lt;/")}${cls("a")}${p("&gt;")}`,
+        `${p("&lt;/")}${cls("section")}${p("&gt;")}`,
+    ]},
+    { id: "css", label: "CSS", file: "flynt.css", active: 2, lines: [
+        cmt("/* Flynt 2.0 Dark tokens */"),
+        `${cls(":root")} ${p("{")}`,
+        `  ${prop("--bg")}${p(":")} ${num("#100E0C")}${p(";")}`,
+        `  ${prop("--tx")}${p(":")} ${num("#F5EDD8")}${p(";")}`,
+        `  ${prop("--amber")}${p(":")} ${num("#D59C3A")}${p(";")}`,
+        p("}"),
+    ]},
+    { id: "sql", label: "SQL", file: "themes.sql", active: 2, lines: [
+        cmt("-- Query accessible Flynt accents"),
+        `${kw("SELECT")} ${prop("name")}${p(",")} ${prop("hex")}${p(",")} ${prop("contrast")}`,
+        `${kw("FROM")} ${cls("flynt_palette")}`,
+        `${kw("WHERE")} ${prop("shade")} ${kw("IN")} ${p("(")}${num("400")}${p(",")} ${num("600")}${p(")")} ${kw("AND")} ${prop("contrast")} ${op("&gt;=")} ${num("5.0")}${p(";")}`,
+    ]},
+    { id: "json", label: "JSON", file: "palette.json", active: 2, lines: [
+        p("{"),
+        `  ${prop('"name"')}${p(":")} ${str('"Flynt"')}${p(",")}`,
+        `  ${prop('"version"')}${p(":")} ${str('"2.0.0"')}${p(",")}`,
+        `  ${prop('"amber"')}${p(": {")} ${prop('"400"')}${p(":")} ${str('"#D59C3A"')}${p(",")} ${prop('"600"')}${p(":")} ${str('"#8B5F05"')} ${p("}")}`,
+        p("}"),
+    ]},
+    { id: "yaml", label: "YAML", file: "flynt-dark.yaml", active: 2, lines: [
+        cmt("# Warp terminal theme"),
+        `${prop("accent")}${p(":")} ${str("'#D59C3A'")}`,
+        `${prop("background")}${p(":")} ${str("'#100E0C'")}`,
+        `${prop("foreground")}${p(":")} ${str("'#F5EDD8'")}`,
+        `${prop("details")}${p(":")} ${v("darker")}`,
+    ]},
+    { id: "sh", label: "Bash", file: "build.sh", active: 1, lines: [
+        cmt("# Build and verify all Flynt ports"),
+        `${fn("strike")} ${v("build")} ${str("theme.tmpl")} ${op("--out")} ${v("themes/")} ${op("--check")}`,
+        `${kw("echo")} ${str('"Flynt 2.0 verified"')}`,
+    ]},
+    { id: "md", label: "Markdown", file: "README.md", active: 2, lines: [
+        `${p("#")} ${p("Flynt 2.0")}`,
+        v("Warm tones. Zero visual noise."),
+        `${p("-")} ${fn("[Palette]")}${p("(")}${str("https://flynt-theme.github.io/flynt")}${p(")")}`,
+        `${p("-")} ${cls("`brew install flynt-theme/tap/strike`")}`,
+    ]},
 ];
-const ACTIVE_LINE = 5;
 
-const SIDEBAR_ITEMS = [
-    { t: "tx-3", w: 60, indent: 0 },
-    { t: "tx-4", w: 52, indent: 1 },
-    { t: "tx-2", w: 56, indent: 1 },
-    { t: "tx-4", w: 44, indent: 1 },
-    { t: "tx-3", w: 56, indent: 0 },
-    { t: "tx-4", w: 48, indent: 1 },
-    { t: "tx-4", w: 38, indent: 1 },
-    { t: "tx-3", w: 36, indent: 0 },
-    { t: "tx-4", w: 40, indent: 1 },
-];
+function initLangSelect() {
+    const sel = document.getElementById("lang-select");
+    sel.innerHTML = LANGS.map((l) => `<option value="${l.id}">${l.label}</option>`).join("");
+    sel.onchange = (e) => {
+        langId = e.target.value;
+        renderEditor();
+    };
+}
 
-const GUTTER_WS = [14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14];
+function renderEditor() {
+    const item = LANGS.find((l) => l.id === langId) || LANGS[0];
+    document.getElementById("ed-file").textContent = item.file;
+    document.getElementById("ed-code").innerHTML = item.lines
+        .map((l, i) => `<div class="${i === item.active ? "active-ln" : ""}"><span class="ln">${i + 1}</span>${l}</div>`)
+        .join("");
+}
 
-function renderPreview() {
+// ── Palette Rendering ────────────────────────────────────────────────────────
+
+function makeCard(name, hex, showCr) {
+    const bgHex = base().bg;
+    const val = formatVal(name, hex);
+    const crHtml = showCr ? `<span class="sw-cr">${contrastRatio(hex, bgHex).toFixed(1)}:1</span>` : "";
+    return `<div class="sw-card" data-copy="${val}" title="Click to copy ${val}">
+        <div class="sw-chip" style="background:${hex}"></div>
+        <div class="sw-top"><span>${name}</span>${crHtml}</div>
+        <div class="sw-val">${val}</div>
+    </div>`;
+}
+
+function renderPalette() {
     const b = base();
-    const win = document.getElementById("preview-window");
+    document.getElementById("base-bg").innerHTML = ["bg", "bg-2", "bg-3", "bg-4", "bg-5"]
+        .map((k) => makeCard(k, b[k], false)).join("");
+    document.getElementById("base-tx").innerHTML = ["tx", "tx-2", "tx-3", "tx-4", "tx-5"]
+        .map((k) => makeCard(k, b[k], true)).join("");
+    document.getElementById("accent-grid").innerHTML = ACCENT_ORDER
+        .map((name) => makeCard(name, primary(name), true)).join("");
+
     const pri = P.primaryShade[theme];
-
-    const sidebar = SIDEBAR_ITEMS.map(
-        ({ t, w, indent }) =>
-            `<div class="sidebar-item" style="padding-left:${12 + indent * 14}px">
-      <div class="blk" style="background:${b[t]};width:${w}px"></div>
-    </div>`,
-    ).join("");
-
-    const gutter = PREVIEW_LINES.map(
-        (_, i) =>
-            `<div class="gutter-line">
-      <div class="blk" style="background:${b["tx-4"]};width:${GUTTER_WS[i] || 14}px;height:6px"></div>
-    </div>`,
-    ).join("");
-
-    const lines = PREVIEW_LINES.map((segs, i) => {
-        const cls = i === ACTIVE_LINE ? "code-line active" : "code-line";
-        if (!segs) return `<div class="${cls}"></div>`;
-        const blocks = segs
-            .map((s) =>
-                s.cursor
-                    ? `<div class="cursor"></div>`
-                    : `<div class="blk" style="background:${tokenHex(s.t)};width:${s.w}px"></div>`,
-            )
-            .join("");
-        return `<div class="${cls}">${blocks}</div>`;
-    }).join("");
-
-    win.innerHTML = `
-    <div class="preview-titlebar">
-      <div class="traffic-lights">
-        <div class="traffic" style="background:${accents.ember[pri]}"></div>
-        <div class="traffic" style="background:${accents.amber[pri]}"></div>
-        <div class="traffic" style="background:${accents.moss[pri]}"></div>
-      </div>
-      <div class="tab-strip">
-        <div class="preview-tab">
-          <div class="blk" style="background:${b["tx-3"]};width:54px;height:6px"></div>
-          <div class="blk" style="background:${b["tx-4"]};width:10px;height:6px"></div>
-        </div>
-        <div class="preview-tab-inactive">
-          <div class="blk" style="background:${b["tx-4"]};width:48px;height:6px"></div>
-        </div>
-      </div>
-    </div>
-    <div class="preview-body">
-      <div class="preview-sidebar">${sidebar}</div>
-      <div class="preview-editor">
-        <div class="preview-gutter">${gutter}</div>
-        <div class="preview-code">${lines}</div>
-      </div>
-    </div>
-    <div class="preview-statusbar">
-      <div class="blk" style="background:${primary("amber")};width:38px;height:6px"></div>
-      <div class="blk" style="background:${b["tx-4"]};width:54px;height:6px"></div>
-      <div class="blk" style="background:${b["tx-4"]};width:42px;height:6px"></div>
-    </div>
-  `;
-}
-
-// ── Swatches ──────────────────────────────────────────
-
-function makeSwatch(name, hex) {
-    const el = document.createElement("div");
-    el.className = "swatch";
-    el.title = `${name}: ${hex} - click to copy`;
-    el.onclick = (e) => copy(hex, e);
-    el.innerHTML = `<div class="chip" style="background:${hex}"></div><div class="chip-name">${name}</div><div class="chip-hex">${hex}</div>`;
-    return el;
-}
-
-function renderBase() {
-    const b = base();
-    const bgEl = document.getElementById("base-bg");
-    const txEl = document.getElementById("base-tx");
-    bgEl.innerHTML = txEl.innerHTML = "";
-    ["bg", "bg-2", "bg-3", "bg-4", "bg-5"].forEach((k) =>
-        bgEl.appendChild(makeSwatch(k, b[k])),
-    );
-    ["tx", "tx-2", "tx-3", "tx-4", "tx-5"].forEach((k) =>
-        txEl.appendChild(makeSwatch(k, b[k])),
-    );
-}
-
-function renderAccents() {
-    const row = document.getElementById("accent-row");
-    row.innerHTML = "";
-    for (const name of ACCENT_ORDER)
-        row.appendChild(makeSwatch(name, primary(name)));
-}
-
-// ── Shade grid ────────────────────────────────────────
-
-function renderExtended() {
-    const grid = document.getElementById("shade-grid");
-    grid.innerHTML = "";
-    const pri = P.primaryShade[theme];
-    grid.style.gridTemplateColumns = `52px repeat(${P.shades.length}, 1fr)`;
-
-    grid.appendChild(document.createElement("div"));
+    let m = `<div></div>`;
     for (const sh of P.shades) {
-        const el = document.createElement("div");
-        el.className = "shade-hdr" + (sh === pri ? " primary-col" : "");
-        el.textContent = sh;
-        grid.appendChild(el);
+        m += `<div class="m-hdr ${sh === pri ? "pri" : ""}">${sh === pri ? sh + "★" : sh}</div>`;
     }
-
     for (const name of ACCENT_ORDER) {
-        const shades = accents[name];
-        const lbl = document.createElement("div");
-        lbl.className = "shade-name";
-        lbl.textContent = name;
-        grid.appendChild(lbl);
-
+        m += `<div class="m-lbl">${name}</div>`;
         for (const sh of P.shades) {
-            const hex = shades[sh];
-            const cell = document.createElement("div");
-            cell.className = "shade-cell" + (sh === pri ? " primary" : "");
-            cell.title = `${name}-${sh}: ${hex}`;
-            cell.onclick = (e) => copy(hex, e);
-            const inner = document.createElement("div");
-            inner.className = "shade-inner";
-            inner.style.background = hex;
-            cell.appendChild(inner);
-            grid.appendChild(cell);
+            const hex = accents[name][sh];
+            m += `<div class="m-cell ${sh === pri ? "pri" : ""}" style="background:${hex}" title="${name}-${sh}: ${hex}" data-copy="${hex}"></div>`;
         }
     }
+    document.getElementById("shade-grid").innerHTML = m;
+
+    document.querySelectorAll("[data-copy]").forEach((el) => {
+        el.onclick = () => copy(el.dataset.copy);
+    });
 }
 
-// ── Style guide ───────────────────────────────────────
+// ── Ports ────────────────────────────────────────────────────────────────────
+
+function renderPorts() {
+    const list = PORTS.filter((p) =>
+        (portCat === "all" || p.cat === portCat) &&
+        (p.name.toLowerCase().includes(portQuery) || p.cat.toLowerCase().includes(portQuery))
+    );
+    document.getElementById("ports-grid").innerHTML = list.map((p) => `
+        <a class="port-card" href="${p.url}" target="_blank" rel="noopener noreferrer">
+            <div><div class="port-name">${p.name}</div><div class="port-sub">${p.sub}</div></div>
+            <span class="port-tag">${p.cat}</span>
+        </a>
+    `).join("");
+}
+
+// ── Style Guide ──────────────────────────────────────────────────────────────
 
 const THEAD = `<thead><tr><th>Role</th><th>Token</th><th>Intent</th></tr></thead>`;
-
-function guideRow(r) {
-    const hex = tokenHex(r.token);
-    return `<tr>
-    <td>${r.role}</td>
-    <td><span class="token-cell copyable" title="${hex} - click to copy" onclick="copy('${hex}',event)"><span class="dot" style="background:${hex}"></span><code>${r.token}</code></span></td>
-    <td>${r.intent}</td>
-  </tr>`;
-}
 
 const GUIDE = {
     interface: [
@@ -334,87 +366,24 @@ const GUIDE = {
         { role: "Tag",           token: "moss",  intent: "HTML and JSX element tags" },
         { role: "Decorator",     token: "clay",  intent: "Decorators and annotations" },
         { role: "Namespace",     token: "plum",  intent: "Module and namespace qualifiers" },
-        { role: "Comment",       token: "tx-5",  intent: "Comments - very faint, intentionally recedes" },
+        { role: "Comment",       token: "tx-5",  intent: "Comments - receded behind code" },
         { role: "Punctuation",   token: "tx",    intent: "Braces, brackets, delimiters - full contrast" },
     ],
     markup: [
-        { role: "Heading",        token: "tx",    intent: "H1 → H6 descend through the text scale" },
-        { role: "Bold",           token: "tx-3",  intent: "Bold emphasis - 1 step above body text" },
-        { role: "Italic",         token: "tx-5",  intent: "Italic emphasis - 1 step below body text" },
+        { role: "Heading",        token: "tx",    intent: "H1 to H6 descend through the text scale" },
+        { role: "Bold",           token: "tx-2",  intent: "Bold emphasis" },
+        { role: "Italic",         token: "tx-3",  intent: "Italic emphasis" },
         { role: "Internal link",  token: "amber", intent: "Links to notes within the vault" },
         { role: "External link",  token: "teal",  intent: "Links to external URLs" },
-        { role: "Unresolved",     token: "clay",  intent: "Links to notes that don't exist yet" },
+        { role: "Unresolved",     token: "clay",  intent: "Links to notes that do not exist yet" },
         { role: "Code",           token: "moss",  intent: "Inline code and fenced blocks" },
-        { role: "Blockquote",     token: "tx-5",  intent: "Quoted passages - very receded" },
+        { role: "Blockquote",     token: "tx-5",  intent: "Quoted passages - receded" },
         { role: "List marker",    token: "amber", intent: "Bullet points and numbered lists" },
         { role: "Tag",            token: "amber", intent: "Inline tags" },
         { role: "Footnote",       token: "tx-5",  intent: "Footnote references and annotations" },
         { role: "Math",           token: "tx-2",  intent: "Mathematical expressions" },
     ],
 };
-
-const SYNTAX_ROLES = {
-    kw:    { role: "Keyword",       token: "tx-4" },
-    op:    { role: "Operator",      token: "rose" },
-    str:   { role: "String",        token: "delft" },
-    esc:   { role: "String escape", token: "iris" },
-    num:   { role: "Number",        token: "teal" },
-    regex: { role: "Regex",         token: "iris" },
-    fn:    { role: "Function",      token: "amber" },
-    param: { role: "Parameter",     token: "tx-2" },
-    var:   { role: "Variable",      token: "tx-2" },
-    const: { role: "Constant",      token: "tx-2" },
-    prop:  { role: "Property",      token: "tx-3" },
-    type:  { role: "Type",          token: "fern" },
-    cls:   { role: "Class",         token: "moss" },
-    tag:   { role: "Tag",           token: "moss" },
-    dec:   { role: "Decorator",     token: "clay" },
-    ns:    { role: "Namespace",     token: "plum" },
-    cmt:   { role: "Comment",       token: "tx-5", italic: true },
-    punc:  { role: "Punctuation",   token: "tx" },
-};
-
-let activeLang = SYNTAX_SAMPLES[0].id;
-
-function escapeHtml(text) {
-    return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-}
-
-function renderSyntaxPreview() {
-    const el = document.getElementById("syntax-preview");
-    const sample = SYNTAX_SAMPLES.find((s) => s.id === activeLang) || SYNTAX_SAMPLES[0];
-
-    const tabs = SYNTAX_SAMPLES.map((s) => {
-        const cls = s.id === sample.id ? "syntax-tab active" : "syntax-tab";
-        return `<button type="button" class="${cls}" data-lang="${s.id}" role="tab" aria-selected="${s.id === sample.id}">${s.label}</button>`;
-    }).join("");
-
-    const lines = sample.lines.map((parts, i) => {
-        const cls = i === sample.activeLine ? "syntax-line active" : "syntax-line";
-        const body = parts.map((part) => {
-            if (typeof part === "string") return escapeHtml(part);
-            const [kind, text] = part;
-            const spec = SYNTAX_ROLES[kind];
-            const hex = tokenHex(spec.token);
-            const style = `color:${hex};${spec.italic ? "font-style:italic;" : ""}`;
-            return `<span class="syn-tok" data-hex="${hex}" title="${spec.role} · ${spec.token} (${hex}) - click to copy" style="${style}">${escapeHtml(text)}</span>`;
-        }).join("");
-        return `<div class="${cls}"><span class="syntax-ln">${i + 1}</span><span>${body}</span></div>`;
-    }).join("");
-
-    el.innerHTML = `<div class="syntax-tabs" role="tablist" aria-label="Syntax preview language">${tabs}</div><div class="syntax-code">${lines}</div>`;
-}
-
-function renderGuide() {
-    renderSyntaxPreview();
-    ["interface", "syntax", "markup"].forEach((k) => {
-        document.getElementById(`t-${k}`).innerHTML =
-            THEAD + `<tbody>${GUIDE[k].map(guideRow).join("")}</tbody>`;
-    });
-    renderTerminal();
-}
-
-// ── Terminal ──────────────────────────────────────────
 
 const ANSI = [
     { n: 0,  name: "black",          token: "bg-2" },
@@ -426,61 +395,57 @@ const ANSI = [
     { n: 6,  name: "cyan",           token: "teal" },
     { n: 7,  name: "white",          token: "tx-2" },
     { n: 8,  name: "bright black",   token: "bg-5" },
-    { n: 9,  name: "bright red",     token: "ember", shade: "300" },
-    { n: 10, name: "bright green",   token: "moss",  shade: "300" },
-    { n: 11, name: "bright yellow",  token: "amber", shade: "300" },
-    { n: 12, name: "bright blue",    token: "delft", shade: "300" },
-    { n: 13, name: "bright magenta", token: "plum",  shade: "300" },
-    { n: 14, name: "bright cyan",    token: "teal",  shade: "300" },
+    { n: 9,  name: "bright red",     token: "ember", bright: true },
+    { n: 10, name: "bright green",   token: "moss",  bright: true },
+    { n: 11, name: "bright yellow",  token: "amber", bright: true },
+    { n: 12, name: "bright blue",    token: "delft", bright: true },
+    { n: 13, name: "bright magenta", token: "plum",  bright: true },
+    { n: 14, name: "bright cyan",    token: "teal",  bright: true },
     { n: 15, name: "bright white",   token: "tx" },
 ];
 
-function brightShade() {
-    return theme === "dark" ? "300" : "700";
-}
+function brightShade() { return theme === "dark" ? "300" : "700"; }
 
-function ansiHex(entry) {
-    const b = base();
-    if (b[entry.token]) return b[entry.token];
-    if (entry.shade) return accents[entry.token][brightShade()];
-    return primary(entry.token);
-}
+function renderGuide() {
+    ["interface", "syntax", "markup"].forEach((k) => {
+        const rows = GUIDE[k].map((r) => {
+            const hex = tokenHex(r.token);
+            return `<tr>
+                <td>${r.role}</td>
+                <td><span class="token-cell" title="${hex} - click to copy" onclick="copy('${hex}')"><span class="dot" style="background:${hex}"></span><code>${r.token}</code></span></td>
+                <td>${r.intent}</td>
+            </tr>`;
+        }).join("");
+        document.getElementById(`t-${k}`).innerHTML = THEAD + `<tbody>${rows}</tbody>`;
+    });
 
-function renderTerminal() {
-    const rows = ANSI.map((entry) => {
-        const hex = ansiHex(entry);
-        const label = entry.shade ? `${entry.token}-${brightShade()}` : entry.token;
+    const termRows = ANSI.map((entry) => {
+        const b = base();
+        const hex = b[entry.token] ? b[entry.token] : entry.bright ? accents[entry.token][brightShade()] : primary(entry.token);
+        const label = entry.bright ? `${entry.token}-${brightShade()}` : entry.token;
         return `<tr>
-      <td class="ansi-n">${entry.n}</td>
-      <td>${entry.name}</td>
-      <td><span class="token-cell copyable" title="${hex} - click to copy" onclick="copy('${hex}',event)"><span class="dot" style="background:${hex}"></span><code>${label}</code></span></td>
-      <td class="ansi-hex" title="click to copy" onclick="copy('${hex}',event)">${hex}</td>
-    </tr>`;
+            <td class="ansi-n">${entry.n}</td>
+            <td>${entry.name}</td>
+            <td><span class="token-cell" title="${hex} - click to copy" onclick="copy('${hex}')"><span class="dot" style="background:${hex}"></span><code>${label}</code></span></td>
+            <td class="ansi-hex" title="click to copy" onclick="copy('${hex}')">${hex}</td>
+        </tr>`;
     }).join("");
-
     document.getElementById("t-terminal").innerHTML =
-        `<thead><tr><th>#</th><th>Name</th><th>Token</th><th>Hex</th></tr></thead><tbody>${rows}</tbody>`;
+        `<thead><tr><th>#</th><th>Name</th><th>Token</th><th>Hex</th></tr></thead><tbody>${termRows}</tbody>`;
 }
 
-// ── Theme switcher ────────────────────────────────────
+// ── Theme & Init ─────────────────────────────────────────────────────────────
 
 function renderSwitcher() {
-    ["dark", "light"].forEach((t) => {
-        const pill = document.getElementById(`pill-${t}`);
-        const option = document.getElementById(`mode-${t}`);
-        pill.style.background = P.base[t].bg;
-        option.classList.toggle("active", t === theme);
-    });
+    document.getElementById("mode-dark").classList.toggle("active", theme === "dark");
+    document.getElementById("mode-light").classList.toggle("active", theme === "light");
 }
-
-// ── Render & init ─────────────────────────────────────
 
 function render() {
     renderSwitcher();
-    renderPreview();
-    renderBase();
-    renderAccents();
-    renderExtended();
+    renderEditor();
+    renderPalette();
+    renderPorts();
     renderGuide();
 }
 
@@ -491,6 +456,7 @@ function setTheme(t) {
 }
 
 async function init() {
+    initLangSelect();
     const resp = await fetch("palette.json");
     const palette = await resp.json();
     for (const [name, shades] of Object.entries(palette.shades)) {
@@ -499,31 +465,38 @@ async function init() {
     render();
 }
 
-document.getElementById("port-search").addEventListener("input", (e) => {
-    const q = e.target.value.toLowerCase();
-    document.querySelectorAll(".port-item").forEach((item) => {
-        const name = item.querySelector("a").textContent.toLowerCase();
-        const tag = item.querySelector(".port-tag").textContent.toLowerCase();
-        item.style.display = name.includes(q) || tag.includes(q) ? "" : "none";
-    });
+document.querySelectorAll("#fmt-pills button").forEach((b) => {
+    b.onclick = () => {
+        document.querySelectorAll("#fmt-pills button").forEach((x) => x.classList.remove("active"));
+        b.classList.add("active");
+        copyFmt = b.dataset.fmt;
+        renderPalette();
+    };
 });
 
-document.getElementById("syntax-preview").addEventListener("click", (e) => {
-    const tab = e.target.closest(".syntax-tab");
-    if (tab) {
-        activeLang = tab.dataset.lang;
-        renderSyntaxPreview();
-        return;
-    }
-    const tok = e.target.closest(".syn-tok");
-    if (tok && !window.getSelection()?.toString()) {
-        copy(tok.dataset.hex, e);
-    }
+document.querySelectorAll("#cat-pills button").forEach((b) => {
+    b.onclick = () => {
+        document.querySelectorAll("#cat-pills button").forEach((x) => x.classList.remove("active"));
+        b.classList.add("active");
+        portCat = b.dataset.cat;
+        renderPorts();
+    };
+});
+
+document.getElementById("port-search").addEventListener("input", (e) => {
+    portQuery = e.target.value.toLowerCase();
+    renderPorts();
+});
+
+document.getElementById("strike-cmd").addEventListener("click", () => {
+    copy("brew install flynt-theme/tap/strike");
 });
 
 document.addEventListener("keydown", (e) => {
-    if ((e.key === "d" || e.key === "D") && !e.metaKey && !e.ctrlKey)
+    if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
+    if ((e.key === "d" || e.key === "D") && !e.metaKey && !e.ctrlKey) {
         setTheme(theme === "dark" ? "light" : "dark");
+    }
 });
 
 init();
