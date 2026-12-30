@@ -353,7 +353,60 @@ const GUIDE = {
     ],
 };
 
+const SYNTAX_ROLES = {
+    kw:    { role: "Keyword",       token: "tx-4" },
+    op:    { role: "Operator",      token: "rose" },
+    str:   { role: "String",        token: "delft" },
+    esc:   { role: "String escape", token: "iris" },
+    num:   { role: "Number",        token: "teal" },
+    regex: { role: "Regex",         token: "iris" },
+    fn:    { role: "Function",      token: "amber" },
+    param: { role: "Parameter",     token: "tx-2" },
+    var:   { role: "Variable",      token: "tx-2" },
+    const: { role: "Constant",      token: "tx-2" },
+    prop:  { role: "Property",      token: "tx-3" },
+    type:  { role: "Type",          token: "fern" },
+    cls:   { role: "Class",         token: "moss" },
+    tag:   { role: "Tag",           token: "moss" },
+    dec:   { role: "Decorator",     token: "clay" },
+    ns:    { role: "Namespace",     token: "plum" },
+    cmt:   { role: "Comment",       token: "tx-5", italic: true },
+    punc:  { role: "Punctuation",   token: "tx" },
+};
+
+let activeLang = SYNTAX_SAMPLES[0].id;
+
+function escapeHtml(text) {
+    return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function renderSyntaxPreview() {
+    const el = document.getElementById("syntax-preview");
+    const sample = SYNTAX_SAMPLES.find((s) => s.id === activeLang) || SYNTAX_SAMPLES[0];
+
+    const tabs = SYNTAX_SAMPLES.map((s) => {
+        const cls = s.id === sample.id ? "syntax-tab active" : "syntax-tab";
+        return `<button type="button" class="${cls}" data-lang="${s.id}" role="tab" aria-selected="${s.id === sample.id}">${s.label}</button>`;
+    }).join("");
+
+    const lines = sample.lines.map((parts, i) => {
+        const cls = i === sample.activeLine ? "syntax-line active" : "syntax-line";
+        const body = parts.map((part) => {
+            if (typeof part === "string") return escapeHtml(part);
+            const [kind, text] = part;
+            const spec = SYNTAX_ROLES[kind];
+            const hex = tokenHex(spec.token);
+            const style = `color:${hex};${spec.italic ? "font-style:italic;" : ""}`;
+            return `<span class="syn-tok" data-hex="${hex}" title="${spec.role} · ${spec.token} (${hex}) - click to copy" style="${style}">${escapeHtml(text)}</span>`;
+        }).join("");
+        return `<div class="${cls}"><span class="syntax-ln">${i + 1}</span><span>${body}</span></div>`;
+    }).join("");
+
+    el.innerHTML = `<div class="syntax-tabs" role="tablist" aria-label="Syntax preview language">${tabs}</div><div class="syntax-code">${lines}</div>`;
+}
+
 function renderGuide() {
+    renderSyntaxPreview();
     ["interface", "syntax", "markup"].forEach((k) => {
         document.getElementById(`t-${k}`).innerHTML =
             THEAD + `<tbody>${GUIDE[k].map(guideRow).join("")}</tbody>`;
@@ -453,6 +506,19 @@ document.getElementById("port-search").addEventListener("input", (e) => {
         const tag = item.querySelector(".port-tag").textContent.toLowerCase();
         item.style.display = name.includes(q) || tag.includes(q) ? "" : "none";
     });
+});
+
+document.getElementById("syntax-preview").addEventListener("click", (e) => {
+    const tab = e.target.closest(".syntax-tab");
+    if (tab) {
+        activeLang = tab.dataset.lang;
+        renderSyntaxPreview();
+        return;
+    }
+    const tok = e.target.closest(".syn-tok");
+    if (tok && !window.getSelection()?.toString()) {
+        copy(tok.dataset.hex, e);
+    }
 });
 
 document.addEventListener("keydown", (e) => {

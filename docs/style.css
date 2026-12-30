@@ -519,6 +519,84 @@ section {
     height: 16px;
 }
 
+/* ── Syntax preview ──────────────────────────────── */
+
+.syntax-preview {
+    border: 1px solid var(--bg-3);
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 24px;
+    background: var(--bg);
+}
+
+.syntax-tabs {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 6px 8px;
+    background: var(--bg-2);
+    border-bottom: 1px solid var(--bg-3);
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+.syntax-tabs::-webkit-scrollbar {
+    display: none;
+}
+
+.syntax-tab {
+    border: none;
+    background: transparent;
+    color: var(--tx-4);
+    font: 500 12px/1 inherit;
+    padding: 5px 9px;
+    border-radius: 5px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: color 0.12s, background 0.12s;
+}
+.syntax-tab:hover {
+    color: var(--tx-2);
+    background: var(--bg-3);
+}
+.syntax-tab.active {
+    color: var(--accent);
+    background: var(--bg);
+}
+
+.syntax-code {
+    padding: 12px 0;
+    overflow-x: auto;
+    font: 12.5px/1.6 ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+.syntax-line {
+    display: flex;
+    padding: 0 16px;
+    min-height: 1.6em;
+    white-space: pre;
+}
+.syntax-line.active {
+    background: var(--bg-2);
+}
+
+.syntax-ln {
+    width: 22px;
+    flex-shrink: 0;
+    text-align: right;
+    margin-right: 16px;
+    color: var(--tx-4);
+    user-select: none;
+    font-size: 11px;
+}
+
+.syn-tok {
+    cursor: pointer;
+}
+.syn-tok:hover {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
 /* ── Tables ──────────────────────────────────────── */
 
 table {
