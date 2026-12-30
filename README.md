@@ -29,3 +29,10 @@
 There are plenty of apps out there waiting to be warmed up with a bit of Flynt. Use [strike](https://github.com/flynt-theme/strike) to build your port from a template, then open a PR or issue - accepted ports live under the [flynt-theme](https://github.com/flynt-theme) org.
 
 Already a fan? GitHub stars and word of mouth go a long way.
+
+## Listing a port
+
+Edit [docs/ports.json](docs/ports.json) to add a public Flynt repository. Copy an entry in the same category,
+use the repository name without the organization prefix, and optionally add search aliases in `keywords`.
+The site uses catalog order. The [profile sync](https://github.com/flynt-theme/.github/actions/workflows/sync-ports.yml)
+checks the catalog and updates the organization profile daily or on manual dispatch.

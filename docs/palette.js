@@ -34,33 +34,11 @@ const P = {
 };
 
 const ACCENT_ORDER = ["ember", "clay", "amber", "moss", "fern", "teal", "delft", "iris", "plum", "rose"];
-const PORTS = [
-    { name: "VS Code",      cat: "Editor",   sub: "Marketplace · Open VSX",     kw: "cursor windsurf vscodium antigravity openvsx", url: "https://github.com/flynt-theme/flynt-vscode" },
-    { name: "Neovim",       cat: "Editor",   sub: "lazy.nvim · Treesitter",     kw: "nvim vim lua", url: "https://github.com/flynt-theme/flynt.nvim" },
-    { name: "Zed",          cat: "Editor",   sub: "Extensions · v2.0",          url: "https://github.com/flynt-theme/flynt-zed" },
-    { name: "Helix",        cat: "Editor",   sub: "Built-in · TOML",            url: "https://github.com/flynt-theme/flynt-helix" },
-    { name: "Sublime Text", cat: "Editor",   sub: "Color Scheme · Dark/Light",  url: "https://github.com/flynt-theme/flynt-sublime" },
-    { name: "Ghostty",      cat: "Terminal", sub: "macOS & Linux",              url: "https://github.com/flynt-theme/flynt-ghostty" },
-    { name: "Kitty",        cat: "Terminal", sub: "kitten themes · Dark/Light", url: "https://github.com/flynt-theme/flynt-kitty" },
-    { name: "WezTerm",      cat: "Terminal", sub: "TOML · Dark/Light",          url: "https://github.com/flynt-theme/flynt-wezterm" },
-    { name: "Alacritty",    cat: "Terminal", sub: "TOML · Dark/Light",          url: "https://github.com/flynt-theme/flynt-alacritty" },
-    { name: "iTerm2",       cat: "Terminal", sub: "macOS · .itermcolors",       url: "https://github.com/flynt-theme/flynt-iterm2" },
-    { name: "Warp",         cat: "Terminal", sub: "YAML · Dark/Light",          url: "https://github.com/flynt-theme/flynt-warp" },
-    { name: "tmux",         cat: "CLI",      sub: "TPM · Dark/Light",           url: "https://github.com/flynt-theme/flynt-tmux" },
-    { name: "Zellij",       cat: "CLI",      sub: "KDL · Dark/Light",           url: "https://github.com/flynt-theme/flynt-zellij" },
-    { name: "Yazi",         cat: "CLI",      sub: "ya pkg · Dark/Light",        url: "https://github.com/flynt-theme/flynt-yazi" },
-    { name: "fish",         cat: "CLI",      sub: "Fisher · Dark/Light",        url: "https://github.com/flynt-theme/flynt-fish" },
-    { name: "Obsidian",     cat: "Notes",    sub: "Community · v2.0",           url: "https://github.com/flynt-theme/flynt-obsidian" },
-    { name: "Tailwind CSS", cat: "Web",      sub: "v4 @theme · shadcn/ui",      kw: "css shadcn", url: "https://github.com/flynt-theme/flynt-tailwind" },
-];
-
 const accents = {};
 const urlTheme = new URLSearchParams(window.location.search).get("theme");
 let theme = urlTheme === "dark" || urlTheme === "light" ? urlTheme : "dark";
 let copyFmt = "hex";
 let langId = "ts";
-let portCat = "all";
-let portQuery = "";
 document.documentElement.dataset.theme = theme;
 
 const base = () => P.base[theme];
@@ -557,20 +535,53 @@ document.addEventListener("click", (event) => {
 
 // ── Ports ────────────────────────────────────────────────────────────────────
 
-function renderPorts() {
-    const list = PORTS.filter((p) =>
-        (portCat === "all" || p.cat === portCat) &&
-        (`${p.name} ${p.cat} ${p.sub} ${p.kw || ""}`.toLowerCase().includes(portQuery))
-    );
-    document.getElementById("port-status").textContent = list.length
-        ? ""
-        : "No matching ports. Try another app name or category.";
-    document.getElementById("ports-grid").innerHTML = list.map((p) => `
-        <a class="port-card" href="${p.url}" target="_blank" rel="noopener noreferrer">
-            <div><div class="port-name">${p.name}</div><div class="port-sub">${p.sub}</div></div>
-            <span class="port-tag">${p.cat}</span>
-        </a>
-    `).join("");
+async function initPorts() {
+    const status = document.getElementById("port-status");
+    const grid = document.getElementById("ports-grid");
+    const search = document.getElementById("port-search");
+    const template = document.getElementById("port-card");
+    let ports;
+    try {
+        const response = await fetch("ports.json");
+        if (!response.ok) throw new Error(response.statusText);
+        ports = await response.json();
+        if (!Array.isArray(ports) || !ports.length) throw new Error("Empty port catalog");
+    } catch {
+        status.textContent = "Couldn’t load the port list. Reload to try again.";
+        return;
+    }
+
+    document.getElementById("browse-ports-btn").textContent = `Browse ${ports.length} ports ↓`;
+    const cards = ports.map(({ name, category, description, repo, keywords = "" }) => {
+        const card = template.content.firstElementChild.cloneNode(true);
+        card.href = `https://github.com/flynt-theme/${encodeURIComponent(repo)}`;
+        card.querySelector(".port-name").textContent = name;
+        card.querySelector(".port-sub").textContent = description;
+        card.querySelector(".port-tag").textContent = category;
+        card.dataset.category = category;
+        card.dataset.search = [name, category, description, keywords].join(" ").toLowerCase();
+        return card;
+    });
+
+    let category = "all";
+    function filterPorts() {
+        const query = search.value.trim().toLowerCase();
+        const matches = cards.filter(({ dataset }) =>
+            (category === "all" || dataset.category === category) && dataset.search.includes(query)
+        );
+        grid.replaceChildren(...matches);
+        status.textContent = matches.length ? "" : "No matching ports. Try another app name or category.";
+    }
+
+    for (const button of document.querySelectorAll("#cat-pills button")) {
+        button.onclick = () => {
+            selectButton(button);
+            category = button.dataset.cat;
+            filterPorts();
+        };
+    }
+    search.addEventListener("input", filterPorts);
+    filterPorts();
 }
 
 // ── Style Guide ──────────────────────────────────────────────────────────────
@@ -690,10 +701,9 @@ function setTheme(t) {
 }
 
 async function init() {
-    document.getElementById("browse-ports-btn").textContent = `Browse ${PORTS.length} ports ↓`;
     initLangSelect();
     renderEditor();
-    renderPorts();
+    initPorts();
     setTheme(theme);
     document.querySelectorAll(".fmt-pills .active").forEach(selectButton);
     try {
@@ -717,19 +727,6 @@ document.querySelectorAll("#fmt-pills button").forEach((b) => {
         copyFmt = b.dataset.fmt;
         if (accents.amber) renderPalette();
     };
-});
-
-document.querySelectorAll("#cat-pills button").forEach((b) => {
-    b.onclick = () => {
-        selectButton(b);
-        portCat = b.dataset.cat;
-        renderPorts();
-    };
-});
-
-document.getElementById("port-search").addEventListener("input", (e) => {
-    portQuery = e.target.value.trim().toLowerCase();
-    renderPorts();
 });
 
 document.getElementById("strike-cmd").addEventListener("click", () => {

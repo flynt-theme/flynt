@@ -144,7 +144,16 @@
                         <input type="search" aria-label="Filter ports" id="port-search" class="search" placeholder="Filter ports…" autocomplete="off" spellcheck="false" />
                     </div>
                 </div>
-                <p id="port-status" role="status"></p>
+                <template id="port-card">
+                    <a class="port-card" target="_blank" rel="noopener noreferrer">
+                        <div>
+                            <div class="port-name"></div>
+                            <div class="port-sub"></div>
+                        </div>
+                        <span class="port-tag"></span>
+                    </a>
+                </template>
+                <p id="port-status" role="status">Loading ports…</p>
                 <div class="ports-grid" id="ports-grid"></div>
             </section>
 
