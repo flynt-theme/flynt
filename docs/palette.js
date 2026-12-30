@@ -40,6 +40,8 @@ const PORTS = [
     { name: "Zed",      cat: "Editor",   sub: "Extensions · v2.0",      url: "https://github.com/flynt-theme/flynt-zed" },
     { name: "Helix",    cat: "Editor",   sub: "Built-in · TOML",        url: "https://github.com/flynt-theme/flynt-helix" },
     { name: "Ghostty",  cat: "Terminal", sub: "macOS & Linux",          url: "https://github.com/flynt-theme/flynt-ghostty" },
+    { name: "Kitty",    cat: "Terminal", sub: "kitten themes · Dark/Light", url: "https://github.com/flynt-theme/flynt-kitty" },
+    { name: "WezTerm",  cat: "Terminal", sub: "TOML · Dark/Light",      url: "https://github.com/flynt-theme/flynt-wezterm" },
     { name: "iTerm2",   cat: "Terminal", sub: "macOS · .itermcolors",   url: "https://github.com/flynt-theme/flynt-iterm2" },
     { name: "Warp",     cat: "Terminal", sub: "YAML · Dark/Light",      url: "https://github.com/flynt-theme/flynt-warp" },
     { name: "tmux",     cat: "Terminal", sub: "TPM · Dark/Light",       url: "https://github.com/flynt-theme/flynt-tmux" },
