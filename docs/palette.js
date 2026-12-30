@@ -305,18 +305,44 @@ function renderPalette() {
         .map((name) => makeCard(name, primary(name), true)).join("");
 
     const pri = P.primaryShade[theme];
+    const lastIdx = P.shades.length - 1;
     let m = `<div></div>`;
     for (const sh of P.shades) {
-        m += `<div class="m-hdr ${sh === pri ? "pri" : ""}">${sh === pri ? sh + "★" : sh}</div>`;
+        m += `<div class="m-hdr ${sh === pri ? "pri" : ""}">${sh}</div>`;
     }
     for (const name of ACCENT_ORDER) {
         m += `<div class="m-lbl">${name}</div>`;
-        for (const sh of P.shades) {
+        P.shades.forEach((sh, idx) => {
             const hex = accents[name][sh];
-            m += `<div class="m-cell ${sh === pri ? "pri" : ""}" style="background:${hex}" title="${name}-${sh}: ${hex}" data-copy="${hex}"></div>`;
-        }
+            const val = formatVal(`${name}-${sh}`, hex);
+            const cls = [
+                "m-cell",
+                sh === pri ? "pri" : "",
+                idx === 0 ? "first" : "",
+                idx === lastIdx ? "last" : "",
+            ].filter(Boolean).join(" ");
+            m += `<div class="${cls}" style="background:${hex}" title="${name}-${sh}: ${val}" data-copy="${val}" data-name="${name}-${sh}" data-hex="${hex}"></div>`;
+        });
     }
-    document.getElementById("shade-grid").innerHTML = m;
+    const grid = document.getElementById("shade-grid");
+    grid.innerHTML = m;
+
+    const meta = document.getElementById("matrix-meta");
+    const defaultMeta = () => {
+        const modeLabel = theme === "dark" ? "Dark" : "Light";
+        meta.innerHTML = `<span class="matrix-meta-left"><span class="matrix-meta-dot" style="background:var(--amber)"></span><span class="matrix-meta-tok">Primary stop ${pri}</span><span class="matrix-meta-val">${modeLabel} mode</span></span><span class="matrix-meta-hint">Hover to inspect · Click any swatch to copy</span>`;
+    };
+    defaultMeta();
+
+    grid.querySelectorAll(".m-cell").forEach((cell) => {
+        cell.onmouseenter = () => {
+            const hex = cell.dataset.hex;
+            const cr = contrastRatio(hex, b.bg);
+            const crCls = cr >= 4.5 ? "matrix-meta-cr" : "matrix-meta-cr low";
+            meta.innerHTML = `<span class="matrix-meta-left"><span class="matrix-meta-dot" style="background:${hex}"></span><span class="matrix-meta-tok">${cell.dataset.name}</span><span class="matrix-meta-val">${cell.dataset.copy}</span><span class="${crCls}">${cr.toFixed(2)}:1 on bg</span></span><span class="matrix-meta-hint">Click to copy</span>`;
+        };
+    });
+    grid.onmouseleave = defaultMeta;
 
     document.querySelectorAll("[data-copy]").forEach((el) => {
         el.onclick = () => copy(el.dataset.copy);
