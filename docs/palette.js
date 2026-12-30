@@ -35,17 +35,23 @@ const P = {
 
 const ACCENT_ORDER = ["ember", "clay", "amber", "moss", "fern", "teal", "delft", "iris", "plum", "rose"];
 const PORTS = [
-    { name: "VS Code",  cat: "Editor",   sub: "Marketplace · Open VSX", kw: "cursor windsurf vscodium antigravity openvsx", url: "https://github.com/flynt-theme/flynt-vscode" },
-    { name: "Neovim",   cat: "Editor",   sub: "lazy.nvim · Treesitter", kw: "nvim vim lua", url: "https://github.com/flynt-theme/flynt.nvim" },
-    { name: "Zed",      cat: "Editor",   sub: "Extensions · v2.0",      url: "https://github.com/flynt-theme/flynt-zed" },
-    { name: "Helix",    cat: "Editor",   sub: "Built-in · TOML",        url: "https://github.com/flynt-theme/flynt-helix" },
-    { name: "Ghostty",  cat: "Terminal", sub: "macOS & Linux",          url: "https://github.com/flynt-theme/flynt-ghostty" },
-    { name: "Kitty",    cat: "Terminal", sub: "kitten themes · Dark/Light", url: "https://github.com/flynt-theme/flynt-kitty" },
-    { name: "WezTerm",  cat: "Terminal", sub: "TOML · Dark/Light",      url: "https://github.com/flynt-theme/flynt-wezterm" },
-    { name: "iTerm2",   cat: "Terminal", sub: "macOS · .itermcolors",   url: "https://github.com/flynt-theme/flynt-iterm2" },
-    { name: "Warp",     cat: "Terminal", sub: "YAML · Dark/Light",      url: "https://github.com/flynt-theme/flynt-warp" },
-    { name: "tmux",     cat: "Terminal", sub: "TPM · Dark/Light",       url: "https://github.com/flynt-theme/flynt-tmux" },
-    { name: "Obsidian", cat: "Notes",    sub: "Community · v2.0",       url: "https://github.com/flynt-theme/flynt-obsidian" },
+    { name: "VS Code",      cat: "Editor",   sub: "Marketplace · Open VSX",     kw: "cursor windsurf vscodium antigravity openvsx", url: "https://github.com/flynt-theme/flynt-vscode" },
+    { name: "Neovim",       cat: "Editor",   sub: "lazy.nvim · Treesitter",     kw: "nvim vim lua", url: "https://github.com/flynt-theme/flynt.nvim" },
+    { name: "Zed",          cat: "Editor",   sub: "Extensions · v2.0",          url: "https://github.com/flynt-theme/flynt-zed" },
+    { name: "Helix",        cat: "Editor",   sub: "Built-in · TOML",            url: "https://github.com/flynt-theme/flynt-helix" },
+    { name: "Sublime Text", cat: "Editor",   sub: "Color Scheme · Dark/Light",  url: "https://github.com/flynt-theme/flynt-sublime" },
+    { name: "Ghostty",      cat: "Terminal", sub: "macOS & Linux",              url: "https://github.com/flynt-theme/flynt-ghostty" },
+    { name: "Kitty",        cat: "Terminal", sub: "kitten themes · Dark/Light", url: "https://github.com/flynt-theme/flynt-kitty" },
+    { name: "WezTerm",      cat: "Terminal", sub: "TOML · Dark/Light",          url: "https://github.com/flynt-theme/flynt-wezterm" },
+    { name: "Alacritty",    cat: "Terminal", sub: "TOML · Dark/Light",          url: "https://github.com/flynt-theme/flynt-alacritty" },
+    { name: "iTerm2",       cat: "Terminal", sub: "macOS · .itermcolors",       url: "https://github.com/flynt-theme/flynt-iterm2" },
+    { name: "Warp",         cat: "Terminal", sub: "YAML · Dark/Light",          url: "https://github.com/flynt-theme/flynt-warp" },
+    { name: "tmux",         cat: "CLI",      sub: "TPM · Dark/Light",           url: "https://github.com/flynt-theme/flynt-tmux" },
+    { name: "Zellij",       cat: "CLI",      sub: "KDL · Dark/Light",           url: "https://github.com/flynt-theme/flynt-zellij" },
+    { name: "Yazi",         cat: "CLI",      sub: "ya pkg · Dark/Light",        url: "https://github.com/flynt-theme/flynt-yazi" },
+    { name: "fish",         cat: "CLI",      sub: "Fisher · Dark/Light",        url: "https://github.com/flynt-theme/flynt-fish" },
+    { name: "Obsidian",     cat: "Notes",    sub: "Community · v2.0",           url: "https://github.com/flynt-theme/flynt-obsidian" },
+    { name: "Tailwind CSS", cat: "Web",      sub: "v4 @theme · shadcn/ui",      kw: "css shadcn", url: "https://github.com/flynt-theme/flynt-tailwind" },
 ];
 
 const accents = {};
