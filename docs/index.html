@@ -3,17 +3,17 @@
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <title>Flynt - Warm tones. Zero visual noise.</title>
-        <meta name="description" content="Warm tones. Zero visual noise." />
+        <title>Flynt — A warm color scheme for editors and terminals</title>
+        <meta name="description" content="Preview Flynt in dark and light, copy the palette, and find a port for your editor or terminal." />
         <link rel="icon" href="assets/flynt-logo.svg" type="image/svg+xml" />
         <meta property="og:title" content="Flynt" />
-        <meta property="og:description" content="Warm tones. Zero visual noise." />
+        <meta property="og:description" content="Preview Flynt in dark and light, copy the palette, and find a port for your editor or terminal." />
         <meta property="og:type" content="website" />
         <meta property="og:url" content="https://flynt-theme.github.io/flynt" />
         <meta property="og:image" content="https://flynt-theme.github.io/flynt/assets/flynt-logo.png" />
         <meta name="twitter:card" content="summary" />
         <meta name="twitter:title" content="Flynt" />
-        <meta name="twitter:description" content="Warm tones. Zero visual noise." />
+        <meta name="twitter:description" content="Preview Flynt in dark and light, copy the palette, and find a port for your editor or terminal." />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
         <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet" />
@@ -23,18 +23,18 @@
         <header class="site-header">
             <div class="header-inner">
                 <a class="header-logo" href="#">
-                    <img src="assets/flynt-logo.svg" width="22" height="22" alt="Flynt" />
+                    <img src="assets/flynt-logo.svg" width="22" height="22" alt="" />
                     <span class="header-wordmark">Flynt</span>
                 </a>
                 <nav class="header-nav">
                     <a href="#preview">Preview</a>
+                    <a href="#philosophy">Philosophy</a>
                     <a href="#palette">Palette</a>
                     <a href="#ports">Ports</a>
-                    <a href="#philosophy">Philosophy</a>
-                    <a href="#style-guide">Style Guide</a>
+                    <a href="#style-guide">Style guide</a>
                 </nav>
                 <div class="header-actions">
-                    <div class="mode-pill" title="Press D to toggle">
+                    <div class="mode-pill" role="group" aria-label="Color theme" title="Press D to toggle">
                         <button id="mode-dark" type="button" onclick="setTheme('dark')">Dark</button>
                         <button id="mode-light" type="button" onclick="setTheme('light')">Light</button>
                     </div>
@@ -49,22 +49,22 @@
         </header>
 
         <main class="wrap">
+            <p id="load-error" role="alert" hidden></p>
             <section class="intro">
                 <h1>Flynt</h1>
                 <p class="tagline">A warm, quiet color scheme for code, terminals, and notes.</p>
-                <div class="ribbon" id="ribbon"></div>
-                <div class="intro-prose">
-                    <p>Most color schemes give keywords, comments, and boilerplate the loudest contrast on screen. Flynt strips the rainbow so code stays readable across long sessions.</p>
-                    <p>Structural noise recedes into warm stone neutrals, punctuation holds full contrast so the shape of code stays sharp, and amber draws attention to functions and active focus. Every shade is tuned in OKLCH so Dark and Light carry equal weight.</p>
-                </div>
+                <div class="ribbon" id="ribbon" role="group" aria-label="Copy an accent color"></div>
+                <p class="intro-prose">Amber marks function calls. Warm grays keep keywords in the background.
+                    Switch between dark and light to see the same code in both palettes.</p>
+                <a href="#ports" id="browse-ports-btn">Find your port</a>
             </section>
 
-            <section id="preview" class="editor-shell">
+            <section id="preview" class="editor-shell" aria-label="Code preview">
                 <div class="ed-bar">
                     <span class="ed-file" id="ed-file">split_bill.ts</span>
                     <select class="lang-select" id="lang-select" aria-label="Preview language"></select>
                 </div>
-                <div class="ed-code" id="ed-code"></div>
+                <pre class="ed-code" id="ed-code" tabindex="0" aria-label="Code sample"></pre>
             </section>
 
             <section id="philosophy">
@@ -75,10 +75,22 @@
                     </div>
                 </div>
                 <ul class="principles">
-                    <li><span class="phil-dot" style="background: var(--tx-4)"></span><div><strong>Strip the rainbow.</strong> You already know what <code>if</code>, <code>for</code>, and <code>return</code> mean. Flynt fades keywords and boilerplate back so the screen can breathe.</div></li>
-                    <li><span class="phil-dot" style="background: var(--tx-2)"></span><div><strong>Variables and properties are equal.</strong> Most themes highlight object properties while leaving regular variables plain. They do the same job, so Flynt keeps both muted.</div></li>
-                    <li><span class="phil-dot" style="background: var(--amber)"></span><div><strong>Actions take center stage.</strong> With the noise cleared out, warm amber goes to function names and active focus, pulling your eye straight to behavior.</div></li>
-                    <li><span class="phil-dot" style="background: var(--tx)"></span><div><strong>Punctuation holds the structure.</strong> Braces, brackets, and delimiters stay at full contrast. The shape of code carries meaning, and Flynt does not dim it.</div></li>
+                    <li>
+                        <code style="color:var(--amber)">charge()</code>
+                        <p>Amber pairs each function definition with its calls.</p>
+                    </li>
+                    <li>
+                        <code><span style="color:var(--tx-4)">const</span> total</code>
+                        <p>Muted keywords keep the emphasis on the names you choose.</p>
+                    </li>
+                    <li>
+                        <code>order<span style="color:var(--tx)">.</span><span style="color:var(--tx-3)">subtotal</span></code>
+                        <p>Properties sit one shade below variables on the same neutral scale.</p>
+                    </li>
+                    <li>
+                        <code style="color:var(--tx)">{ ( ) [ ] }</code>
+                        <p>Full-contrast punctuation makes nested expressions easier to follow.</p>
+                    </li>
                 </ul>
             </section>
 
@@ -86,7 +98,7 @@
                 <div class="sec-head">
                     <div>
                         <div class="sec-kicker">Palette</div>
-                        <h2>10 Accents &amp; Warm Neutrals</h2>
+                        <h2>Ten accents and warm neutrals</h2>
                     </div>
                     <div class="fmt-pills" id="fmt-pills">
                         <button type="button" class="active" data-fmt="hex">HEX</button>
@@ -95,14 +107,19 @@
                     </div>
                 </div>
 
+                <p class="section-note">Choose a format, then select any color to copy it.
+                    <a href="palette.json" download>Download palette.json</a></p>
+                <a class="skip" href="#ports">Skip palette</a>
                 <h3>Base</h3>
-                <div id="base-bg" class="base-row"></div>
-                <div id="base-tx" class="base-row" style="margin-top: 8px"></div>
+                <div class="base-row">
+                    <div id="base-bg"></div>
+                    <div id="base-tx"></div>
+                </div>
 
                 <h3>Accents</h3>
                 <div id="accent-grid" class="accent-grid"></div>
 
-                <h3>Extended (50 to 950)</h3>
+                <h3>Shade scale</h3>
                 <div class="matrix-box">
                     <div id="shade-grid" class="matrix"></div>
                     <div id="matrix-meta" class="matrix-meta"></div>
@@ -113,7 +130,7 @@
                 <div class="sec-head">
                     <div>
                         <div class="sec-kicker">Ecosystem</div>
-                        <h2>Official Ports</h2>
+                        <h2>Official ports</h2>
                     </div>
                     <div class="ports-controls">
                         <div class="fmt-pills" id="cat-pills">
@@ -124,9 +141,10 @@
                             <button type="button" data-cat="Notes">Notes</button>
                             <button type="button" data-cat="Web">Web</button>
                         </div>
-                        <input type="text" id="port-search" class="search" placeholder="Filter ports..." autocomplete="off" spellcheck="false" />
+                        <input type="search" aria-label="Filter ports" id="port-search" class="search" placeholder="Filter ports…" autocomplete="off" spellcheck="false" />
                     </div>
                 </div>
+                <p id="port-status" role="status"></p>
                 <div class="ports-grid" id="ports-grid"></div>
             </section>
 
@@ -134,7 +152,7 @@
                 <div class="sec-head">
                     <div>
                         <div class="sec-kicker">Specification</div>
-                        <h2>Style Guide</h2>
+                        <h2>Style guide</h2>
                     </div>
                 </div>
 

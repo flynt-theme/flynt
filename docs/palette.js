@@ -78,10 +78,15 @@ function formatVal(name, hex) {
     return `var(--${name})`;
 }
 
-function copy(val) {
-    navigator.clipboard?.writeText(val);
+async function copy(val) {
     const toast = document.getElementById("toast");
-    toast.textContent = "Copied " + val;
+    try {
+        await navigator.clipboard.writeText(val);
+        toast.textContent = "Copied " + val;
+    } catch {
+        window.prompt("Copy this value", val);
+        return;
+    }
     toast.classList.add("show");
     clearTimeout(toast._t);
     toast._t = setTimeout(() => toast.classList.remove("show"), 1400);
@@ -451,7 +456,10 @@ function renderEditor() {
     const item = LANGS.find((l) => l.id === langId) || LANGS[0];
     document.getElementById("ed-file").textContent = item.file;
     document.getElementById("ed-code").innerHTML = item.lines
-        .map((l, i) => `<div class="${i === item.active ? "active-ln" : ""}"><span class="ln">${i + 1}</span>${l || " "}</div>`)
+        .map((line, i) => {
+            const number = `<span class="ln" aria-hidden="true">${i + 1}</span>`;
+            return `<span class="line ${i === item.active ? "active-ln" : ""}">${number}${line || " "}</span>`;
+        })
         .join("");
 }
 
@@ -459,11 +467,11 @@ function renderEditor() {
 
 function makeCard(name, hex) {
     const val = formatVal(name, hex);
-    return `<div class="sw-card" data-copy="${val}" title="Click to copy ${val}">
-        <div class="sw-chip" style="background:${hex}"></div>
-        <div class="sw-top"><span>${name}</span></div>
-        <div class="sw-val">${val}</div>
-    </div>`;
+    return `<button type="button" class="sw-card" data-copy="${val}" title="Copy ${val}">
+        <span class="sw-chip" style="background:${hex}"></span>
+        <span class="sw-top">${name}</span>
+        <span class="sw-val">${val}</span>
+    </button>`;
 }
 
 function renderPalette() {
@@ -472,7 +480,8 @@ function renderPalette() {
         ribbon.innerHTML = ACCENT_ORDER.map((name) => {
             const hex = primary(name);
             const val = formatVal(name, hex);
-            return `<button type="button" style="background:${hex}" title="${name}: ${val}" data-copy="${val}"></button>`;
+            return `<button type="button" style="background:${hex}"
+                aria-label="Copy ${name} ${val}" title="${name}: ${val}" data-copy="${val}"></button>`;
         }).join("");
     }
     const b = base();
@@ -500,41 +509,62 @@ function renderPalette() {
                 idx === 0 ? "first" : "",
                 idx === lastIdx ? "last" : "",
             ].filter(Boolean).join(" ");
-            m += `<div class="${cls}" style="background:${hex}" title="${name}-${sh}: ${val}" data-copy="${val}" data-name="${name}-${sh}" data-hex="${hex}"></div>`;
+            const token = `${name}-${sh}`;
+            m += `<button class="${cls}" style="background:${hex}" title="${token}: ${val}"
+                aria-label="Copy ${token} ${val}" data-copy="${val}" data-name="${token}" data-hex="${hex}"
+                tabindex="${idx === 0 ? 0 : -1}"></button>`;
         });
     }
     const grid = document.getElementById("shade-grid");
     grid.innerHTML = m;
 
     const meta = document.getElementById("matrix-meta");
-    const defaultMeta = () => {
-        const modeLabel = theme === "dark" ? "Dark" : "Light";
-        meta.innerHTML = `<span class="matrix-meta-left"><span class="matrix-meta-dot" style="background:var(--amber)"></span><span class="matrix-meta-tok">Primary stop ${pri}</span><span class="matrix-meta-val">${modeLabel} mode</span></span><span class="matrix-meta-hint">Hover to inspect · Click any swatch to copy</span>`;
+    const inspect = (name, value, hex) => {
+        meta.innerHTML = `<span class="matrix-meta-left">
+            <span class="matrix-meta-dot" style="background:${hex}"></span>
+            <span class="matrix-meta-tok">${name}</span>
+            <span class="matrix-meta-val">${value}</span>
+        </span><span class="matrix-meta-hint">← → to explore · Enter to copy</span>`;
     };
-    defaultMeta();
-
-    grid.querySelectorAll(".m-cell").forEach((cell) => {
-        cell.onmouseenter = () => {
-            const hex = cell.dataset.hex;
-            meta.innerHTML = `<span class="matrix-meta-left"><span class="matrix-meta-dot" style="background:${hex}"></span><span class="matrix-meta-tok">${cell.dataset.name}</span><span class="matrix-meta-val">${cell.dataset.copy}</span></span><span class="matrix-meta-hint">Click to copy</span>`;
+    const reset = () => inspect("Primary shade", pri, "var(--amber)");
+    reset();
+    grid.querySelectorAll(".m-cell").forEach((cell, index, cells) => {
+        cell.onmouseenter = () => inspect(cell.dataset.name, cell.dataset.copy, cell.dataset.hex);
+        cell.onfocus = () => {
+            const start = index - index % P.shades.length;
+            for (let i = start; i < start + P.shades.length; i++) {
+                cells[i].tabIndex = i === index ? 0 : -1;
+            }
+            inspect(cell.dataset.name, cell.dataset.copy, cell.dataset.hex);
+        };
+        cell.onblur = reset;
+        cell.onkeydown = (event) => {
+            const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+            if (!step) return;
+            event.preventDefault();
+            const next = step < 0 ? cell.previousElementSibling : cell.nextElementSibling;
+            if (!next?.matches(".m-cell")) return;
+            next.focus();
         };
     });
-    grid.onmouseleave = defaultMeta;
-
-    document.querySelectorAll("[data-copy]").forEach((el) => {
-        el.onclick = () => copy(el.dataset.copy);
-    });
+    grid.onmouseleave = reset;
 }
+
+document.addEventListener("click", (event) => {
+    const target = event.target.closest("[data-copy]");
+    if (target) copy(target.dataset.copy);
+});
 
 // ── Ports ────────────────────────────────────────────────────────────────────
 
 function renderPorts() {
-    const cta = document.getElementById("browse-ports-btn");
-    if (cta) cta.textContent = `Browse ${PORTS.length} Ports`;
     const list = PORTS.filter((p) =>
         (portCat === "all" || p.cat === portCat) &&
         (`${p.name} ${p.cat} ${p.sub} ${p.kw || ""}`.toLowerCase().includes(portQuery))
     );
+    document.getElementById("port-status").textContent = list.length
+        ? ""
+        : "No matching ports. Try another app name or category.";
     document.getElementById("ports-grid").innerHTML = list.map((p) => `
         <a class="port-card" href="${p.url}" target="_blank" rel="noopener noreferrer">
             <div><div class="port-name">${p.name}</div><div class="port-sub">${p.sub}</div></div>
@@ -617,7 +647,8 @@ function renderGuide() {
             const hex = tokenHex(r.token);
             return `<tr>
                 <td>${r.role}</td>
-                <td><span class="token-cell" title="${hex} - click to copy" onclick="copy('${hex}')"><span class="dot" style="background:${hex}"></span><code>${r.token}</code></span></td>
+                <td><button class="token-cell" title="Copy ${hex}" data-copy="${hex}">
+                    <span class="dot" style="background:${hex}"></span><code>${r.token}</code></button></td>
                 <td>${r.intent}</td>
             </tr>`;
         }).join("");
@@ -631,8 +662,9 @@ function renderGuide() {
         return `<tr>
             <td class="ansi-n">${entry.n}</td>
             <td>${entry.name}</td>
-            <td><span class="token-cell" title="${hex} - click to copy" onclick="copy('${hex}')"><span class="dot" style="background:${hex}"></span><code>${label}</code></span></td>
-            <td class="ansi-hex" title="click to copy" onclick="copy('${hex}')">${hex}</td>
+            <td><button class="token-cell" title="Copy ${hex}" data-copy="${hex}">
+                    <span class="dot" style="background:${hex}"></span><code>${label}</code></button></td>
+            <td class="ansi-hex"><button data-copy="${hex}">${hex}</button></td>
         </tr>`;
     }).join("");
     document.getElementById("t-terminal").innerHTML =
@@ -641,55 +673,62 @@ function renderGuide() {
 
 // ── Theme & Init ─────────────────────────────────────────────────────────────
 
-function renderSwitcher() {
-    document.getElementById("mode-dark").classList.toggle("active", theme === "dark");
-    document.getElementById("mode-light").classList.toggle("active", theme === "light");
-}
-
-function render() {
-    renderSwitcher();
-    renderEditor();
-    renderPalette();
-    renderPorts();
-    renderGuide();
+function selectButton(button) {
+    for (const sibling of button.parentElement.children) {
+        sibling.setAttribute("aria-pressed", sibling === button);
+    }
 }
 
 function setTheme(t) {
     theme = t;
     document.documentElement.dataset.theme = theme;
-    render();
+    selectButton(document.getElementById("mode-" + theme));
+    if (accents.amber) {
+        renderPalette();
+        renderGuide();
+    }
 }
 
 async function init() {
+    document.getElementById("browse-ports-btn").textContent = `Browse ${PORTS.length} ports ↓`;
     initLangSelect();
-    const resp = await fetch("palette.json");
-    const palette = await resp.json();
-    for (const [name, shades] of Object.entries(palette.shades)) {
-        accents[name] = shades;
+    renderEditor();
+    renderPorts();
+    setTheme(theme);
+    document.querySelectorAll(".fmt-pills .active").forEach(selectButton);
+    try {
+        const resp = await fetch("palette.json");
+        if (!resp.ok) throw new Error(resp.statusText);
+        const palette = await resp.json();
+        Object.assign(accents, palette.shades);
+    } catch {
+        const error = document.getElementById("load-error");
+        error.textContent = "The palette and style guide couldn’t load. Reload to try again.";
+        error.hidden = false;
+        return;
     }
-    render();
+    renderPalette();
+    renderGuide();
 }
 
 document.querySelectorAll("#fmt-pills button").forEach((b) => {
     b.onclick = () => {
-        document.querySelectorAll("#fmt-pills button").forEach((x) => x.classList.remove("active"));
-        b.classList.add("active");
+        selectButton(b);
         copyFmt = b.dataset.fmt;
-        renderPalette();
+        if (accents.amber) renderPalette();
     };
 });
 
 document.querySelectorAll("#cat-pills button").forEach((b) => {
     b.onclick = () => {
-        document.querySelectorAll("#cat-pills button").forEach((x) => x.classList.remove("active"));
-        b.classList.add("active");
+        selectButton(b);
         portCat = b.dataset.cat;
         renderPorts();
     };
 });
 
 document.getElementById("port-search").addEventListener("input", (e) => {
-    portQuery = e.target.value.toLowerCase();
+    portQuery = e.target.value.trim().toLowerCase();
     renderPorts();
 });
 
@@ -698,7 +737,7 @@ document.getElementById("strike-cmd").addEventListener("click", () => {
 });
 
 document.addEventListener("keydown", (e) => {
-    if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
+    if (e.repeat || e.altKey || e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
     if ((e.key === "d" || e.key === "D") && !e.metaKey && !e.ctrlKey) {
         setTheme(theme === "dark" ? "light" : "dark");
     }
