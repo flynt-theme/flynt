@@ -467,6 +467,14 @@ function makeCard(name, hex) {
 }
 
 function renderPalette() {
+    const ribbon = document.getElementById("ribbon");
+    if (ribbon) {
+        ribbon.innerHTML = ACCENT_ORDER.map((name) => {
+            const hex = primary(name);
+            const val = formatVal(name, hex);
+            return `<button type="button" style="background:${hex}" title="${name}: ${val}" data-copy="${val}"></button>`;
+        }).join("");
+    }
     const b = base();
     document.getElementById("base-bg").innerHTML = ["bg", "bg-2", "bg-3", "bg-4", "bg-5"]
         .map((k) => makeCard(k, b[k])).join("");

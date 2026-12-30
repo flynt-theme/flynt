@@ -14,6 +14,9 @@
         <meta name="twitter:card" content="summary" />
         <meta name="twitter:title" content="Flynt" />
         <meta name="twitter:description" content="Warm tones. Zero visual noise." />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet" />
         <link rel="stylesheet" href="style.css" />
     </head>
     <body>
@@ -46,28 +49,37 @@
         </header>
 
         <main class="wrap">
-            <section class="hero">
-                <h1>Warm tones.<br /><em>Zero visual noise.</em></h1>
-                <p class="tagline">A tactile, low-fatigue color system for editors, terminals, and notes. Built in OKLCH so every hue carries equal weight across Dark and Light.</p>
-                <div class="cta-row">
-                    <a class="btn btn-pri" id="browse-ports-btn" href="#ports">Browse 17 Ports</a>
-                    <a class="btn btn-sec" href="#palette">Explore Palette</a>
+            <section class="intro">
+                <h1>Flynt</h1>
+                <p class="tagline">A warm, quiet color scheme for code, terminals, and notes.</p>
+                <div class="ribbon" id="ribbon"></div>
+                <div class="intro-prose">
+                    <p>Most color schemes give keywords, comments, and boilerplate the loudest contrast on screen. Flynt strips the rainbow so code stays readable across long sessions.</p>
+                    <p>Structural noise recedes into warm stone neutrals, punctuation holds full contrast so the shape of code stays sharp, and amber draws attention to functions and active focus. Every shade is tuned in OKLCH so Dark (<code>#100E0C</code>) and Light (<code>#FAF6E9</code>) carry equal weight.</p>
                 </div>
             </section>
 
             <section id="preview" class="editor-shell">
                 <div class="ed-bar">
-                    <div class="ed-left">
-                        <div class="ed-dots">
-                            <span class="ed-dot" style="background: var(--ember)"></span>
-                            <span class="ed-dot" style="background: var(--amber)"></span>
-                            <span class="ed-dot" style="background: var(--moss)"></span>
-                        </div>
-                        <span class="ed-file" id="ed-file">split_bill.ts</span>
-                    </div>
+                    <span class="ed-file" id="ed-file">split_bill.ts</span>
                     <select class="lang-select" id="lang-select" aria-label="Preview language"></select>
                 </div>
                 <div class="ed-code" id="ed-code"></div>
+            </section>
+
+            <section id="philosophy">
+                <div class="sec-head">
+                    <div>
+                        <div class="sec-kicker">Philosophy</div>
+                        <h2>Why Flynt feels quiet</h2>
+                    </div>
+                </div>
+                <ul class="principles">
+                    <li><span class="phil-dot" style="background: var(--tx-4)"></span><div><strong>Strip the rainbow.</strong> You already know what <code>if</code>, <code>for</code>, and <code>return</code> mean. Flynt fades keywords and boilerplate back so the screen can breathe.</div></li>
+                    <li><span class="phil-dot" style="background: var(--tx-2)"></span><div><strong>Variables and properties are equal.</strong> Most themes highlight object properties while leaving regular variables plain. They do the same job, so Flynt keeps both muted.</div></li>
+                    <li><span class="phil-dot" style="background: var(--amber)"></span><div><strong>Actions take center stage.</strong> With the noise cleared out, warm amber goes to function names and active focus, pulling your eye straight to behavior.</div></li>
+                    <li><span class="phil-dot" style="background: var(--tx)"></span><div><strong>Punctuation holds the structure.</strong> Braces, brackets, and delimiters stay at full contrast. The shape of code carries meaning, and Flynt does not dim it.</div></li>
+                </ul>
             </section>
 
             <section id="palette">
@@ -116,33 +128,6 @@
                     </div>
                 </div>
                 <div class="ports-grid" id="ports-grid"></div>
-            </section>
-
-            <section id="philosophy">
-                <div class="sec-head">
-                    <div>
-                        <div class="sec-kicker">Philosophy</div>
-                        <h2>Why Flynt feels quiet</h2>
-                    </div>
-                </div>
-                <div class="phil-grid">
-                    <div class="phil-card">
-                        <h4><span class="phil-dot" style="background: var(--tx-4)"></span>Strip the rainbow</h4>
-                        <p>Most themes make keywords, comments, and boilerplate the loudest things on screen. You already know what <code>if</code>, <code>for</code>, and <code>return</code> mean. Flynt fades them out so the screen can breathe.</p>
-                    </div>
-                    <div class="phil-card">
-                        <h4><span class="phil-dot" style="background: var(--tx-2)"></span>Variables and properties are equal</h4>
-                        <p>Most themes arbitrarily highlight object properties while leaving regular variables plain. They do the same job. Flynt keeps both muted.</p>
-                    </div>
-                    <div class="phil-card">
-                        <h4><span class="phil-dot" style="background: var(--amber)"></span>Actions take center stage</h4>
-                        <p>With the noise stripped, warm amber goes to function names and active focus, so your eye goes straight to what the code is doing.</p>
-                    </div>
-                    <div class="phil-card">
-                        <h4><span class="phil-dot" style="background: var(--tx)"></span>Punctuation holds the structure</h4>
-                        <p>Braces, brackets, and delimiters use full contrast. The shape of the code carries real information, and Flynt does not dim it.</p>
-                    </div>
-                </div>
             </section>
 
             <section id="style-guide">
