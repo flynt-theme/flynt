@@ -57,18 +57,6 @@ const base = () => P.base[theme];
 const primary = (name) => accents[name][P.primaryShade[theme]];
 const tokenHex = (token) => base()[token] ?? primary(token);
 
-function srgbToLin(x) { return x <= 0.04045 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }
-function lum(hex) {
-    const h = hex.slice(1);
-    return 0.2126 * srgbToLin(parseInt(h.slice(0, 2), 16) / 255)
-        + 0.7152 * srgbToLin(parseInt(h.slice(2, 4), 16) / 255)
-        + 0.0722 * srgbToLin(parseInt(h.slice(4, 6), 16) / 255);
-}
-function contrastRatio(a, b) {
-    const l1 = lum(a), l2 = lum(b);
-    return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
-}
-
 function formatVal(name, hex) {
     if (copyFmt === "hex") return hex;
     if (copyFmt === "rgb") {
@@ -284,13 +272,11 @@ function renderEditor() {
 
 // ── Palette Rendering ────────────────────────────────────────────────────────
 
-function makeCard(name, hex, showCr) {
-    const bgHex = base().bg;
+function makeCard(name, hex) {
     const val = formatVal(name, hex);
-    const crHtml = showCr ? `<span class="sw-cr">${contrastRatio(hex, bgHex).toFixed(1)}:1</span>` : "";
     return `<div class="sw-card" data-copy="${val}" title="Click to copy ${val}">
         <div class="sw-chip" style="background:${hex}"></div>
-        <div class="sw-top"><span>${name}</span>${crHtml}</div>
+        <div class="sw-top"><span>${name}</span></div>
         <div class="sw-val">${val}</div>
     </div>`;
 }
@@ -298,11 +284,11 @@ function makeCard(name, hex, showCr) {
 function renderPalette() {
     const b = base();
     document.getElementById("base-bg").innerHTML = ["bg", "bg-2", "bg-3", "bg-4", "bg-5"]
-        .map((k) => makeCard(k, b[k], false)).join("");
+        .map((k) => makeCard(k, b[k])).join("");
     document.getElementById("base-tx").innerHTML = ["tx", "tx-2", "tx-3", "tx-4", "tx-5"]
-        .map((k) => makeCard(k, b[k], true)).join("");
+        .map((k) => makeCard(k, b[k])).join("");
     document.getElementById("accent-grid").innerHTML = ACCENT_ORDER
-        .map((name) => makeCard(name, primary(name), true)).join("");
+        .map((name) => makeCard(name, primary(name))).join("");
 
     const pri = P.primaryShade[theme];
     const lastIdx = P.shades.length - 1;
@@ -337,9 +323,7 @@ function renderPalette() {
     grid.querySelectorAll(".m-cell").forEach((cell) => {
         cell.onmouseenter = () => {
             const hex = cell.dataset.hex;
-            const cr = contrastRatio(hex, b.bg);
-            const crCls = cr >= 4.5 ? "matrix-meta-cr" : "matrix-meta-cr low";
-            meta.innerHTML = `<span class="matrix-meta-left"><span class="matrix-meta-dot" style="background:${hex}"></span><span class="matrix-meta-tok">${cell.dataset.name}</span><span class="matrix-meta-val">${cell.dataset.copy}</span><span class="${crCls}">${cr.toFixed(2)}:1 on bg</span></span><span class="matrix-meta-hint">Click to copy</span>`;
+            meta.innerHTML = `<span class="matrix-meta-left"><span class="matrix-meta-dot" style="background:${hex}"></span><span class="matrix-meta-tok">${cell.dataset.name}</span><span class="matrix-meta-val">${cell.dataset.copy}</span></span><span class="matrix-meta-hint">Click to copy</span>`;
         };
     });
     grid.onmouseleave = defaultMeta;

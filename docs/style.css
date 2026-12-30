@@ -447,12 +447,6 @@ h3 {
     color: var(--tx);
 }
 
-.sw-cr {
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 10.5px;
-    color: var(--moss);
-}
-
 .sw-val {
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     font-size: 11px;
@@ -589,14 +583,6 @@ h3 {
 
 .matrix-meta-val {
     color: var(--tx-3);
-}
-
-.matrix-meta-cr {
-    color: var(--moss);
-}
-
-.matrix-meta-cr.low {
-    color: var(--tx-4);
 }
 
 .matrix-meta-hint {
