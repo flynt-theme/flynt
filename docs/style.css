@@ -821,6 +821,7 @@ footer a:hover {
     transform: translateY(0);
 }
 
+.ports-controls[hidden] { display: none; }
 .ports-controls { width: 100%; justify-content: space-between; }
 .fmt-pills { flex-wrap: wrap; }
 .fmt-pills button, .mode-pill button { min-height: 30px; }

@@ -542,12 +542,16 @@ async function initPorts() {
     const template = document.getElementById("port-card");
     let ports;
     try {
-        const response = await fetch("ports.json");
+        const response = await fetch("https://raw.githubusercontent.com/flynt-theme/.github/main/profile/ports.json");
         if (!response.ok) throw new Error(response.statusText);
         ports = await response.json();
         if (!Array.isArray(ports) || !ports.length) throw new Error("Empty port catalog");
     } catch {
-        status.textContent = "Couldn’t load the port list. Reload to try again.";
+        const link = document.createElement("a");
+        link.href = "https://github.com/flynt-theme#official-ports";
+        link.textContent = "Browse official ports on GitHub";
+        status.replaceChildren("Couldn’t load the port list. ", link);
+        document.querySelector(".ports-controls").hidden = true;
         return;
     }
 
@@ -574,6 +578,7 @@ async function initPorts() {
     }
 
     for (const button of document.querySelectorAll("#cat-pills button")) {
+        button.hidden = button.dataset.cat !== "all" && !ports.some(port => port.category === button.dataset.cat);
         button.onclick = () => {
             selectButton(button);
             category = button.dataset.cat;

@@ -32,7 +32,8 @@ Already a fan? GitHub stars and word of mouth go a long way.
 
 ## Listing a port
 
-Edit [docs/ports.json](docs/ports.json) to add a public Flynt repository. Copy an entry in the same category,
-use the repository name without the organization prefix, and optionally add search aliases in `keywords`.
-The site uses catalog order. The [profile sync](https://github.com/flynt-theme/.github/actions/workflows/sync-ports.yml)
-checks the catalog and updates the organization profile daily or on manual dispatch.
+Public, non-fork repositories named `flynt-<app>` or `flynt.<app>` in this organization are discovered daily.
+The [discovery workflow](https://github.com/flynt-theme/.github/actions/workflows/sync-ports.yml) generates the
+website catalog and organization profile together. Run it manually to publish a new port sooner.
+
+See [port discovery](https://github.com/flynt-theme/.github#flynt-port-discovery) for categories and naming overrides.
