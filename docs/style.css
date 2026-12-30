@@ -9,28 +9,28 @@
 :root {
     --bg: #100e0c;
     --bg-2: #1c1916;
-    --bg-3: #262220;
+    --bg-3: #26231f;
     --bg-4: #322f2b;
     --bg-5: #403c38;
     --tx: #f5edd8;
     --tx-2: #d8cebc;
     --tx-3: #a89a88;
-    --tx-4: #79685a;
-    --tx-5: #584f45;
-    --accent: #c69f2a;
+    --tx-4: #887768;
+    --tx-5: #6c6155;
+    --accent: #d59c3a;
 }
 [data-theme="light"] {
-    --bg: #fffcef;
-    --bg-2: #f2edde;
-    --bg-3: #e5dfd0;
-    --bg-4: #d5cfc0;
-    --bg-5: #c0b9aa;
+    --bg: #faf6e9;
+    --bg-2: #efead9;
+    --bg-3: #e2dccb;
+    --bg-4: #d2ccbc;
+    --bg-5: #beb7a7;
     --tx: #1a1512;
     --tx-2: #3d3228;
     --tx-3: #6a5c4c;
-    --tx-4: #8e806f;
-    --tx-5: #b2a899;
-    --accent: #c69f2a;
+    --tx-4: #7f705f;
+    --tx-5: #948877;
+    --accent: #8b5f05;
 }
 
 body {

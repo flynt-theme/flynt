@@ -4,31 +4,31 @@ const P = {
         "300", "400", "500", "600",
         "700", "800", "850", "900", "950",
     ],
-    primaryShade: { dark: "500", light: "500" },
+    primaryShade: { dark: "400", light: "600" },
     base: {
         dark: {
             bg: "#100E0C",
             "bg-2": "#1C1916",
-            "bg-3": "#262220",
+            "bg-3": "#26231F",
             "bg-4": "#322F2B",
             "bg-5": "#403C38",
             tx: "#F5EDD8",
             "tx-2": "#D8CEBC",
             "tx-3": "#A89A88",
-            "tx-4": "#79685A",
-            "tx-5": "#584F45",
+            "tx-4": "#887768",
+            "tx-5": "#6C6155",
         },
         light: {
-            bg: "#FFFCEF",
-            "bg-2": "#F2EDDE",
-            "bg-3": "#E5DFD0",
-            "bg-4": "#D5CFC0",
-            "bg-5": "#C0B9AA",
+            bg: "#FAF6E9",
+            "bg-2": "#EFEAD9",
+            "bg-3": "#E2DCCB",
+            "bg-4": "#D2CCBC",
+            "bg-5": "#BEB7A7",
             tx: "#1A1512",
             "tx-2": "#3D3228",
             "tx-3": "#6A5C4C",
-            "tx-4": "#8E806F",
-            "tx-5": "#B2A899",
+            "tx-4": "#7F705F",
+            "tx-5": "#948877",
         },
     },
 };
@@ -382,17 +382,21 @@ const ANSI = [
     { n: 15, name: "bright white",   token: "tx" },
 ];
 
+function brightShade() {
+    return theme === "dark" ? "300" : "700";
+}
+
 function ansiHex(entry) {
     const b = base();
     if (b[entry.token]) return b[entry.token];
-    if (entry.shade) return accents[entry.token][entry.shade];
+    if (entry.shade) return accents[entry.token][brightShade()];
     return primary(entry.token);
 }
 
 function renderTerminal() {
     const rows = ANSI.map((entry) => {
         const hex = ansiHex(entry);
-        const label = entry.shade ? `${entry.token}-${entry.shade}` : entry.token;
+        const label = entry.shade ? `${entry.token}-${brightShade()}` : entry.token;
         return `<tr>
       <td class="ansi-n">${entry.n}</td>
       <td>${entry.name}</td>
