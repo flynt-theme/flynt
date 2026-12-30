@@ -521,6 +521,8 @@ function renderPalette() {
 // ── Ports ────────────────────────────────────────────────────────────────────
 
 function renderPorts() {
+    const cta = document.getElementById("browse-ports-btn");
+    if (cta) cta.textContent = `Browse ${PORTS.length} Ports`;
     const list = PORTS.filter((p) =>
         (portCat === "all" || p.cat === portCat) &&
         (`${p.name} ${p.cat} ${p.sub} ${p.kw || ""}`.toLowerCase().includes(portQuery))
