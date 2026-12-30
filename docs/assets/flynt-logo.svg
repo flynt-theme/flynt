@@ -1,17 +1,5 @@
-<svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <linearGradient id="spark" x1="40%" y1="0%" x2="60%" y2="100%">
-      <stop offset="0%" stop-color="#F5EDD8"/>
-      <stop offset="38%" stop-color="#D59C3A"/>
-      <stop offset="78%" stop-color="#D57F4D"/>
-      <stop offset="100%" stop-color="#DB5A49"/>
-    </linearGradient>
-    <linearGradient id="leftFace" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#D8CEBC"/>
-      <stop offset="100%" stop-color="#887768"/>
-    </linearGradient>
-  </defs>
-  <polygon points="118,16 32,162 80,226 108,204 120,156 100,120 124,82" fill="url(#leftFace)"/>
-  <polygon points="138,16 224,162 176,226 136,198 156,152 134,116 150,76" fill="#4A4138"/>
-  <polygon points="131,26 150,80 128,118 150,154 114,228 126,158 106,122 128,84" fill="url(#spark)"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" fill="none">
+  <path d="M118 26 L44 152 L80 218 L107 202 L112 160 L96 126 L113 94 Z" fill="#B8AC9E" />
+  <path d="M138 26 L212 152 L176 218 L139 202 L156 158 L140 126 L157 96 Z" fill="#453F38" />
+  <path d="M129 30 L145 96 L128 126 L144 158 L116 230 L124 158 L108 126 L125 96 Z" fill="#AE7D28" />
 </svg>
