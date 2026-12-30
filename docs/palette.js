@@ -35,7 +35,7 @@ const P = {
 
 const ACCENT_ORDER = ["ember", "clay", "amber", "moss", "fern", "teal", "delft", "iris", "plum", "rose"];
 const PORTS = [
-    { name: "VS Code",  cat: "Editor",   sub: "Marketplace · v2.0",   url: "https://github.com/flynt-theme/flynt-vscode" },
+    { name: "VS Code",  cat: "Editor",   sub: "Marketplace · Open VSX", kw: "cursor windsurf vscodium antigravity openvsx", url: "https://github.com/flynt-theme/flynt-vscode" },
     { name: "Zed",      cat: "Editor",   sub: "Extensions · v2.0",    url: "https://github.com/flynt-theme/flynt-zed" },
     { name: "Helix",    cat: "Editor",   sub: "Built-in · TOML",      url: "https://github.com/flynt-theme/flynt-helix" },
     { name: "Ghostty",  cat: "Terminal", sub: "macOS & Linux",        url: "https://github.com/flynt-theme/flynt-ghostty" },
@@ -513,7 +513,7 @@ function renderPalette() {
 function renderPorts() {
     const list = PORTS.filter((p) =>
         (portCat === "all" || p.cat === portCat) &&
-        (p.name.toLowerCase().includes(portQuery) || p.cat.toLowerCase().includes(portQuery))
+        (`${p.name} ${p.cat} ${p.sub} ${p.kw || ""}`.toLowerCase().includes(portQuery))
     );
     document.getElementById("ports-grid").innerHTML = list.map((p) => `
         <a class="port-card" href="${p.url}" target="_blank" rel="noopener noreferrer">
